@@ -10,7 +10,9 @@ import { enPath, jaPath } from '../lib/i18n';
  */
 interface Props {
   title: string; description?: string; active?: 'home' | 'compare' | 'games' | 'names' | 'blueprint' | 'about'; path?: string; hideSearch?: boolean;
-  crumbs?: { name: string; path: string }[]; jsonld?: Record<string, unknown>[]; noindex?: boolean;
+  crumbs?: { name: string; path: string }[]; jsonld?: Record<string, unknown>[];
+  /** true：すべての検索エンジンで noindex / 'google'：Google だけ noindex（Bing などには載せる） */
+  noindex?: boolean | 'google';
   /** false：相手の言語のページが noindex なので hreflang を出さない（言語切替のリンクは出す） */
   hreflang?: boolean;
   lang?: 'ja' | 'en';
@@ -65,7 +67,7 @@ const tabs = en ? [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name={noindex === 'google' ? 'googlebot' : 'robots'} content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

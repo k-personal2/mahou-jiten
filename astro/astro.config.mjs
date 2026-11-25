@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync } from 'node:fs';
 
 /**
  * Search Console に登録しやすいよう、/sitemap.xml（URL を直接並べた1ファイル）も出力する。
@@ -17,13 +17,10 @@ const plainSitemap = () => ({
   },
 });
 
-// 英語の魔法ページは、英語版の公式名が確認できたものだけサイトマップに入れる（それ以外は noindex。src/lib/i18n.ts の enIndexable と同じ判定）
-const enNamed = new Set(Object.keys(JSON.parse(readFileSync(new URL('./src/data/en/names.json', import.meta.url), 'utf8')).magics));
-const inSitemap = (page) => {
-  if (page.endsWith('/404')) return false;
-  const m = page.match(/\/en\/magic\/([^/]+)$/);
-  return !m || enNamed.has(m[1]);
-};
+// 魔法ページ（日本語・英語とも）は Google だけ noindex なのでサイトマップに入れない（src/views/MagicView.astro）。
+// 1ページの文章が短い魔法ページが数千本あると Google でサイト全体の評価が下がるため、Google には比較・作品ページだけを出す。
+// Bing などはリンクをたどって魔法ページも見つける
+const inSitemap = (page) => !page.endsWith('/404') && !/\/magic\/[^/]+$/.test(page);
 
 export default defineConfig({
   site: 'https://rpgspellbook.com', // 独自ドメイン。canonical・sitemap・OGP の URL はここから作る
@@ -31,6 +28,6 @@ export default defineConfig({
   // Cloudflare Pages は /foo/index.html を /foo/ にリダイレクトするため、
   // /foo.html で出力して /foo のまま配信させる（canonical とリンクを一致させる）
   build: { format: 'file' },
-  // sitemap-index.xml を出力（404 ページと noindex の英語の魔法ページは除外）。plainSitemap はその後に動かす
+  // sitemap-index.xml を出力（404 ページと noindex の魔法ページは除外）。plainSitemap はその後に動かす
   integrations: [sitemap({ filter: inSitemap }), plainSitemap()],
 });

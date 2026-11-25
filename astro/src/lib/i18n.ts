@@ -39,12 +39,6 @@ const USERS = enUsers as Record<string, string>;
 const COSTS = enCosts as Record<string, string>;
 const MISC = enMisc as MiscEn;
 
-/**
- * 英語の魔法ページを検索に出すか。英語版の公式名が出典付きで確認できたものだけ（それ以外は訳だけの薄いページになるため noindex）。
- * サイトマップの除外（astro.config.mjs）も同じ names.json で判定する
- */
-export const enIndexable = (m: Pick<Magic, 'id'>) => !!N.magics[m.id];
-
 /** 日本語版のパスを英語版のパスに（/ → /en、/magic/x → /en/magic/x） */
 export const enPath = (p: string) => (p === '/' ? '/en' : `/en${p}`);
 /** 英語版のパスを日本語版のパスに */

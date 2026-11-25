@@ -8,7 +8,7 @@ import storiesData from '../data/stories.json';
 import {
   PAGE_MAGICS, groupOf, appearancesOf, gameById, elById, fxById, chainOfMagic, compareRows, firstNames, tone, markStyle, magicUrl, systemUrl, type Magic,
 } from '../lib/dict';
-import { L, namingOf, enIndexable, type Lang } from '../lib/i18n';
+import { L, namingOf, type Lang } from '../lib/i18n';
 
 interface Props { m: Magic; lang?: Lang }
 const { m, lang = 'ja' } = Astro.props;
@@ -89,7 +89,7 @@ const segs = [...Array(Math.max(4, ch.length)).keys()];
 const home = en ? 'Home' : 'トップ';
 ---
 <Base title={pageTitle} description={description} jsonld={jsonld} active="compare" path={t.magic(m)} lang={lang}
-  noindex={en && !enIndexable(m)} hreflang={enIndexable(m)}
+  noindex="google"
   crumbs={[{ name: home, path: t.url('/') }, { name: cmpTitle, path: cmpHref }, { name: nm, path: t.magic(m) }]}>
   <main class="wrap page">
     <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{home}</a><span>›</span><a href={cmpHref}>{cmpTitle}</a><span>›</span><span aria-current="page">{nm}</span></nav>
