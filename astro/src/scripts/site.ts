@@ -96,25 +96,14 @@ document.querySelectorAll<HTMLElement>('[data-random]').forEach((b) =>
   }),
 );
 
-// トップの呼び名の帯：タブ切替
-const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
-const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
-// Tab キーでは選択中のタブだけに止まり、タブ間は ←→・Home・End で移る（WAI-ARIA のタブの作法）
-const selectTab = (i: number) => {
-  tabs.forEach((x, j) => { x.setAttribute('aria-selected', String(j === i)); x.tabIndex = j === i ? 0 : -1; });
-  panels.forEach((p, j) => (p.hidden = j !== i));
-};
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => selectTab(i));
-  t.addEventListener('keydown', (e) => {
-    const n = tabs.length;
-    const to = ({ ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 } as Record<string, number>)[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    selectTab(to);
-    tabs[to].focus();
-  });
-});
+// トップの対訳表：押したボタンの表だけを出す（自動では切り替えない）
+const cmpTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-cmp-tab]')];
+cmpTabs.forEach((t) =>
+  t.addEventListener('click', () => {
+    cmpTabs.forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+    document.querySelectorAll<HTMLElement>('[data-cmp-panel]').forEach((p) => (p.hidden = p.dataset.cmpPanel !== t.dataset.cmpTab));
+  }),
+);
 
 // 「すべて表示」：data-more="名前" のボタンで data-more-item="名前" の行を出し入れする
 document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => {

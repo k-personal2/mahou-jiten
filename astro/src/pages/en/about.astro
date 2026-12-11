@@ -53,7 +53,7 @@ const rules = [
 
       <section>
         <h2 class="h2">What gets listed</h2>
-        <ol class="rules">{rules.map((r, i) => <li><b>{String(i + 1).padStart(2, '0')}</b><span>{r}</span></li>)}</ol>
+        <ol class="rules">{rules.map((r) => <li>{r}</li>)}</ol>
       </section>
 
       <section>

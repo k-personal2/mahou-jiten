@@ -8,7 +8,7 @@ import termsData from '../data/terms.json';
 import stagesData from '../data/stages.json';
 import stageDocData from '../data/stage-types.json';
 
-export type Element = { id: string; name: string; hue: number | null; phrase: string; aliases: string[] };
+export type Element = { id: string; name: string; hue: number | null; color: string; phrase: string; aliases: string[] };
 export type Source = { title: string; url: string };
 export type Effect = { id: string; name: string; kanji: string; slug: string; phrase: string; kinds?: Record<string, string> };
 /** series: シリーズ名 / basis: どの作品・版の表記を基準にしているか */
@@ -93,13 +93,21 @@ export const compareUrl = (el: string | null, fx: string) =>
   fx === 'atk' ? `/element/${el ?? 'fire'}` : `/effect/${fxById[fx].slug}`;
 
 // ---------- 見た目
-/** 属性の色（文字色にだけ使う。意味は必ず文字でも示す） */
-export const elInk = (el?: Element | null) => (el && el.hue != null ? `oklch(0.45 0.13 ${el.hue})` : 'var(--ink-2)');
+// 属性の色は elements.json の color。色相だけでなく明るさも変え、氷と水・雷と光を見分けられるようにしている（意味は必ず文字でも示す）
+const INK = '#1b1d24', PAPER = '#fbfaf7';
+/** 属性色の上に載せる文字色（明るい色には墨、暗い色には紙色） */
+const inkOn = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const L = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * L(r) + 0.7152 * L(g) + 0.0722 * L(b) > 0.3 ? INK : PAPER;
+};
 /** 属性の印（四角に1字）の地と文字の色。属性がなければ灰色 */
 export const tone = (el?: Element | null) =>
-  el && el.hue != null
-    ? { bg: `oklch(0.89 0.045 ${el.hue})`, ink: `oklch(0.45 0.14 ${el.hue})` }
-    : { bg: '#ebe9e3', ink: '#3a3d47' };
+  el?.color ? { bg: el.color, ink: inkOn(el.color) } : { bg: '#ebe9e3', ink: '#3a3d47' };
+/** 線や目盛りに使う属性色（明るすぎる色は墨に置き換える） */
+export const strongOf = (el?: Element | null) => (el?.color && inkOn(el.color) === PAPER ? el.color : INK);
+/** 属性の丸い色見本（.sw）の style */
+export const swatchStyle = (el?: Element | null) => `background:${el?.color ?? PAPER}`;
 export const markStyle = (el?: Element | null, size = 24) => {
   const t = tone(el);
   return `--s:${size}px;--bg:${t.bg};--fg:${t.ink}`;
@@ -310,4 +318,4 @@ export const STATS = {
   titles: GAMES.length,
   magics: PAGE_MAGICS.length,
 };
-export const statsText = `収録${STATS.games}作品・${STATS.magics.toLocaleString()}種の魔法`;
+export const statsText = `${STATS.games}作品、${STATS.magics.toLocaleString()}種の魔法を収録`;

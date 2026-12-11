@@ -140,7 +140,7 @@ export const SYS_EN: Record<string, { ro?: string; en: string }> = {
 };
 export const sysEn = (sys: string) => SYS_EN[sys]?.en ?? sys;
 
-export const statsTextEn = `${STATS.games} games · ${STATS.magics.toLocaleString('en-US')} spells`;
+export const statsTextEn = `${STATS.games} games, ${STATS.magics.toLocaleString('en-US')} spells`;
 
 // ---------- ローマ字（ヘボン式）。漢字を含む名前は読み（kana）がなければ null
 const KANA: Record<string, string> = {

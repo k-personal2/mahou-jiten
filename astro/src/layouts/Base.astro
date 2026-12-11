@@ -35,29 +35,15 @@ const ld = [
     : []),
   ...jsonld,
 ];
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Mono&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho+B1:wght@700;800&display=swap';
+// Web フォントは明朝（見出し語・見出し）とゴシック（本文・UI）の2書体だけ。Google Fonts がサブセット化した WOFF2 を display=swap で返す
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho+B1:wght@700;800&display=swap';
+// ヘッダーのナビ：属性・用途で探す・作品から探す（＋ランダムに引く）。名前の一覧などはフッターから
 const nav = en ? [
-  { key: 'home', label: 'Home', href: '/en' },
-  { key: 'compare', label: 'Compare', href: '/en/element/fire' },
-  { key: 'games', label: 'Games', href: '/en/game' },
-  { key: 'names', label: 'What they call magic', href: '/en/names' },
-  { key: 'blueprint', label: 'Spell tiers', href: '/en/blueprint/tier' },
+  { key: 'compare', label: 'Browse by element & effect', short: 'Find', href: '/en/element' },
+  { key: 'games', label: 'Browse by game', short: 'Games', href: '/en/game' },
 ] : [
-  { key: 'home', label: 'トップ', href: '/' },
-  { key: 'compare', label: '横断比較', href: '/element/fire' },
-  { key: 'games', label: '作品一覧', href: '/game' },
-  { key: 'names', label: '魔法の呼び方', href: '/names' },
-  { key: 'blueprint', label: '段階の付け方', href: '/blueprint/tier' },
-];
-// スマホの下部タブ（グローバルナビの代わり）。1字の印は明朝
-const tabs = en ? [
-  { key: 'home', label: 'Home', glyph: '辞', href: '/en' },
-  { key: 'compare', label: 'Compare', glyph: '較', href: '/en/element/fire' },
-  { key: 'games', label: 'Games', glyph: '作', href: '/en/game' },
-] : [
-  { key: 'home', label: 'トップ', glyph: '辞', href: '/' },
-  { key: 'compare', label: '比較', glyph: '較', href: '/element/fire' },
-  { key: 'games', label: '作品', glyph: '作', href: '/game' },
+  { key: 'compare', label: '属性・用途で探す', short: '探す', href: '/element' },
+  { key: 'games', label: '作品から探す', short: '作品', href: '/game' },
 ];
 ---
 <!doctype html>
@@ -115,12 +101,12 @@ const tabs = en ? [
   <body>
     <header class="hdr">
       <div class="wrap hdr-in">
-        <a class="logo" href={en ? '/en' : '/'}><span class="seal" aria-hidden="true">魔</span><span>{siteName}</span></a>
+        <a class="logo" href={en ? '/en' : '/'} aria-current={active === 'home' ? 'page' : undefined}><span class="seal" aria-hidden="true">魔</span><span>{siteName}</span></a>
         <div class="hdr-sp"></div>
         {!hideSearch && <Search en={en} />}
         <nav class="gnav" aria-label={en ? 'Main' : 'メイン'}>
           {nav.map((n) => <a href={n.href} aria-current={active === n.key ? 'page' : undefined} >{n.label}</a>)}
-          <a href="#" data-random>{en ? 'Random' : 'ランダム'}</a>
+          <a href="#" data-random>{en ? 'Random spell' : 'ランダムに引く'}</a>
         </nav>
         {alternates && (en
           ? <a class="hdr-lang" href={alternates.ja} hreflang="ja" lang="ja">日本語</a>
@@ -162,8 +148,9 @@ const tabs = en ? [
       )}
     </footer>
     <nav class="tabbar" aria-label={en ? 'Main (bottom bar)' : 'メイン（画面下）'}>
-      {tabs.map((n) => <a href={n.href} aria-current={active === n.key ? 'page' : undefined} ><b aria-hidden="true">{n.glyph}</b>{n.label}</a>)}
-      <a href="#" data-random><b aria-hidden="true">運</b>{en ? 'Random' : 'ランダム'}</a>
+      <a href={en ? '/en' : '/'} aria-current={active === 'home' ? 'page' : undefined}>{en ? 'Today' : '引く'}</a>
+      {nav.map((n) => <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.short}</a>)}
+      <a href="#" data-random>{en ? 'Random' : 'ランダム'}</a>
     </nav>
 
     <script>import '../scripts/site.ts';</script>

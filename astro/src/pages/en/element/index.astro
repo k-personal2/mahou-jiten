@@ -1,0 +1,51 @@
+---
+/** 英語版の「属性・用途で探す」（/en/element）。並びと件数は日本語版と同じ（src/lib/home.ts） */
+import Base from '../../../layouts/Base.astro';
+import { swatchStyle } from '../../../lib/dict';
+import { findElRows, findFxRows } from '../../../lib/home';
+import { L } from '../../../lib/i18n';
+const t = L('en');
+
+const sample = (names: Parameters<typeof t.name>[0][]) => names.slice(0, 4).map((m) => t.name(m)).join(', ') + (names.length > 4 ? ' and more' : '');
+---
+<Base title="Browse by element & effect | Compare RPG spell names | RPG Spell Name Thesaurus" lang="en" active="compare" path="/en/element"
+  description="Pick an element such as fire, ice or thunder, or an effect such as healing or revival, and compare what each Japanese RPG calls those spells."
+  crumbs={[{ name: 'Home', path: '/en' }, { name: 'Browse by element & effect', path: '/en/element' }]}>
+  <main class="wrap page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/en">Home</a><span>›</span><span aria-current="page">Browse by element & effect</span></nav>
+    <h1 class="p-title">Browse by element & effect</h1>
+    <p class="p-lead">Spells with the same role, lined up game by game. Pick an element or an effect.</p>
+
+    <section class="sec" aria-labelledby="find-el">
+      <h2 class="find-h" id="find-el">Attack spells by element</h2>
+      <div class="find-list">
+        {findElRows.map(({ e, names, nGames }) => names.length ? (
+          <a class="find-row" href={t.compare(e.id, 'atk')}>
+            <span class="find-name"><span class="sw" style={swatchStyle(e)} aria-hidden="true"></span>{t.title(e.id, 'atk')}</span>
+            <span class="find-sample min">{sample(names)}</span>
+            <span class="find-n">{nGames} games</span>
+          </a>
+        ) : (
+          <div class="find-row is-off">
+            <span class="find-name"><span class="sw" style={swatchStyle(e)} aria-hidden="true"></span>{t.title(e.id, 'atk')}</span>
+            <span class="find-sample">Not listed yet</span>
+            <span class="find-n">Coming</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="find-fx">
+      <h2 class="find-h" id="find-fx">Spells by effect</h2>
+      <div class="find-list">
+        {findFxRows.map(({ f, names, nGames }) => (
+          <a class="find-row" href={t.compare(null, f.id)}>
+            <span class="find-name">{t.title(null, f.id)}</span>
+            <span class="find-sample min">{sample(names)}</span>
+            <span class="find-n">{nGames} games</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>

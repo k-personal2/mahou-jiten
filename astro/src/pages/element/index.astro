@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { swatchStyle, searchTitleOf } from '../../lib/dict';
+import { findElRows, findFxRows } from '../../lib/home';
+
+const sample = (names: { name: string }[]) => names.slice(0, 4).map((m) => m.name).join('、') + (names.length > 4 ? ' ほか' : '');
+---
+<Base title="属性・用途で探す｜RPG魔法の名前を比較｜RPG魔法辞典" active="compare" path="/element"
+  description="炎・氷・雷などの属性や、回復・蘇生などの用途から、RPGの魔法の名前を作品ごとに比べます。"
+  crumbs={[{ name: 'トップ', path: '/' }, { name: '属性・用途で探す', path: '/element' }]}>
+  <main class="wrap page">
+    <nav class="crumbs" aria-label="パンくず"><a href="/">トップ</a><span>›</span><span aria-current="page">属性・用途で探す</span></nav>
+    <h1 class="p-title">属性・用途で探す</h1>
+    <p class="p-lead">同じ役割の魔法を、作品ごとに並べて比べます。属性か用途を選んでください。</p>
+
+    <section class="sec" aria-labelledby="find-el">
+      <h2 class="find-h" id="find-el">属性で比べる攻撃魔法</h2>
+      <div class="find-list">
+        {findElRows.map(({ e, href, names, nGames }) => names.length ? (
+          <a class="find-row" href={href}>
+            <span class="find-name"><span class="sw" style={swatchStyle(e)} aria-hidden="true"></span>{searchTitleOf(e.id, 'atk')}</span>
+            <span class="find-sample min">{sample(names)}</span>
+            <span class="find-n">{nGames}作品</span>
+          </a>
+        ) : (
+          <div class="find-row is-off">
+            <span class="find-name"><span class="sw" style={swatchStyle(e)} aria-hidden="true"></span>{searchTitleOf(e.id, 'atk')}</span>
+            <span class="find-sample">まだ収録していません</span>
+            <span class="find-n">準備中</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="find-fx">
+      <h2 class="find-h" id="find-fx">用途で比べる</h2>
+      <div class="find-list">
+        {findFxRows.map(({ f, href, names, nGames }) => (
+          <a class="find-row" href={href}>
+            <span class="find-name">{searchTitleOf(null, f.id)}</span>
+            <span class="find-sample min">{sample(names)}</span>
+            <span class="find-n">{nGames}作品</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>

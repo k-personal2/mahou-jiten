@@ -6,7 +6,7 @@ import Chain from '../components/Chain.astro';
 import BuyBox from '../components/BuyBox.astro';
 import storiesData from '../data/stories.json';
 import {
-  PAGE_MAGICS, groupOf, appearancesOf, gameById, elById, fxById, chainOfMagic, compareRows, firstNames, tone, markStyle, magicUrl, systemUrl, type Magic,
+  PAGE_MAGICS, groupOf, appearancesOf, gameById, elById, fxById, chainOfMagic, compareRows, firstNames, strongOf, markStyle, magicUrl, systemUrl, type Magic,
 } from '../lib/dict';
 import { L, namingOf, type Lang } from '../lib/i18n';
 
@@ -84,7 +84,7 @@ const jsonld = [{
   inLanguage: lang,
   inDefinedTermSet: { '@type': 'DefinedTermSet', name: en ? `${GN.name} magic system` : `${G.name}の魔法体系`, url: new URL(t.system(m.game), Astro.site ?? Astro.url).href },
 }];
-const gauge = tone(E).ink;
+const gauge = strongOf(E);
 const segs = [...Array(Math.max(4, ch.length)).keys()];
 const home = en ? 'Home' : 'トップ';
 ---
@@ -165,7 +165,7 @@ const home = en ? 'Home' : 'トップ';
 
     <section class="sec">
       <Chapter title={en ? 'What do other games call it?' : '他作品では？'}>
-        <a class="more" href={cmpHref}>{en ? `Compare all ${cmpTitle.toLowerCase()} →` : `${cmpTitle}をすべて比較 →`}</a>
+        <a class="more" href={cmpHref}>{en ? `Compare all ${cmpTitle.toLowerCase()}` : `${cmpTitle}をすべて比較`}</a>
       </Chapter>
       {others.length === 0 ? (
         <p class="sec-intro">{en ? 'No other game in this dictionary has a spell of this kind yet.' : 'この組み合わせは、ほかの作品にはまだ収録されていません。'}</p>
@@ -183,7 +183,7 @@ const home = en ? 'Home' : 'トップ';
                   return (
                     <tr data-more-item={i >= OTHERS_MAX ? 'others' : undefined} hidden={i >= OTHERS_MAX}>
                       <th scope="row"><a class="mx-game" href={t.system(o.g.id)}>{t.game(o.g).name}</a></th>
-                      <td><a class="o-eq" href={t.magic(o.eq)}><span class="min">{t.name(o.eq)}</span><small>{o.tier}{en && oo && ` · English: ${oo.en}`}</small></a></td>
+                      <td><a class="o-eq" href={t.magic(o.eq)}><span class="min">{t.name(o.eq)}</span><small>{o.tier}{en && oo && `, English: ${oo.en}`}</small></a></td>
                       <td><div class="o-chain">{o.list.map((x, j) => <>{j > 0 && <span aria-hidden="true">›</span>}<a class:list={{ 'is-eq': x.id === o.eq.id }} href={t.magic(x)}>{t.name(x)}</a></>)}</div></td>
                       <td class="o-sys">{t.sub(o.eq)}</td>
                     </tr>
@@ -238,7 +238,7 @@ const home = en ? 'Home' : 'トップ';
 
     <section class="sec">
       <Chapter title={en ? `How ${GN.name} handles magic` : 'この作品の魔法体系'}>
-        <a class="more" href={t.system(m.game)}>{en ? `Read the ${GN.short} magic system →` : `${G.name}の魔法体系を見る →`}</a>
+        <a class="more" href={t.system(m.game)}>{en ? `Read the ${GN.short} magic system` : `${G.name}の魔法体系を見る`}</a>
       </Chapter>
       <div class="two">
         <div class="card sys-card">

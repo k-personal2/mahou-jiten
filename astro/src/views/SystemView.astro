@@ -55,7 +55,7 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
   crumbs={[{ name: home, path: t.url('/') }, { name: byGame, path: t.url('/game') }, { name: sysTitle, path: t.system(g.id) }]}>
   <main class="wrap page">
     <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{home}</a><span>›</span><a href={t.url('/game')}>{byGame}</a><span>›</span><span>{GN.name}</span><span>›</span><span aria-current="page">{en ? 'Magic system' : '魔法体系'}</span></nav>
-    <div class="p-meta"><span class="lbl">{en ? `Calls magic: ${t.sys(g.sys)} · ${count} spells listed` : `呼び方：${g.sys} ・ 収録 ${count}種`}</span><span class="url">{t.system(g.id)}</span></div>
+    <p class="p-meta lbl">{en ? `Calls magic “${t.sys(g.sys)}”, ${count} spells listed here` : `魔法の呼び方は「${g.sys}」　このサイトでの収録は${count}種`}</p>
     <h1 class="p-title is-kicker">{sysTitle}</h1>
     {(R || basis) && (
       <div class="p-notes">
@@ -73,13 +73,13 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
           {S.rules && S.rules.length > 0 && (
             <div class="card box">
               <h2 class="lbl">{en ? 'Naming rules' : '命名のルール'}</h2>
-              <ol class="rules">{S.rules.map((x, i) => <li><b>{String(i + 1).padStart(2, '0')}</b><span>{x}</span></li>)}</ol>
+              <ol class="rules">{S.rules.map((x) => <li>{x}</li>)}</ol>
             </div>
           )}
           {S.growth && S.growth.length > 0 && (
             <div class="card box">
               <h2 class="lbl">{en ? 'How spells grow stronger' : '強化・派生のルール'}</h2>
-              <ol class="rules">{S.growth.map((x, i) => <li><b>{String(i + 1).padStart(2, '0')}</b><span>{x}</span></li>)}</ol>
+              <ol class="rules">{S.growth.map((x) => <li>{x}</li>)}</ol>
             </div>
           )}
         </div>
@@ -89,7 +89,7 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
     {ST && STX && (STX.desc || !en) && (
       <section class="sec">
         <Chapter title={en ? 'How tiers are named' : '段階の付け方'} note={en ? 'Magic world blueprint' : '魔法世界の設計図'}>
-          <a class="more" href={t.url(stageTypeUrl(ST.primary))}>{en ? 'Compare across games →' : '作品を横断して比べる →'}</a>
+          <a class="more" href={t.url(stageTypeUrl(ST.primary))}>{en ? 'Compare across games' : '作品を横断して比べる'}</a>
         </Chapter>
         <div class="two">
           <div class="card sys-card">

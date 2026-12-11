@@ -2,95 +2,94 @@
 import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
 import BuyBox from '../components/BuyBox.astro';
-import { STATS, statsText, gameById, magicUrl, compareUrl, jstDateStr, BLUEPRINT_TIER_URL } from '../lib/dict';
-import { today as tm, todayLead, todayChain, eg, egCompare, reading, findEls, findFx } from '../lib/home';
+import { STATS, gameById, magicUrl, compareUrl, systemUrl, swatchStyle, jstDateStr, BLUEPRINT_TIER_URL } from '../lib/dict';
+import { today as tm, todayLead, heroTabs, HERO_START, reading, findEls, findFx, findGames } from '../lib/home';
 
-const examples = ['ヒャド', 'ブリザド', 'サガ', 'ひょう', 'テイルズ'];
-const LABEL: Record<string, string> = { dq: 'ドラゴンクエスト', ff: 'FINAL FANTASY', smt: '真・女神転生', mother: 'MOTHER' };
+const examples = ['ヒャド', 'ブリザド', 'ホイミ', 'PKファイアー', '回復'];
+const TAB_LABEL: Record<string, string> = { fire: '炎の攻撃', ice: '氷の攻撃', thunder: '雷の攻撃', wind: '風の攻撃', heal: '回復' };
 
-// 今日の魔法（ビルド日で決まる）
+// 今日の魔法（ビルド日で決まる。毎日ビルドし直す）
 const tG = gameById[tm.game];
 const dateStr = jstDateStr();
-const KANJI = ['一', '二', '三', '四', '五', '六', '七', '八'];
 const sysName = tG.sys === 'なし' ? '魔法' : tG.sys;
 ---
 <Base title="RPG魔法辞典｜ドラクエ・FF・メガテンの魔法を比較" active="home" path="/" hideSearch
   description={`メラ・ファイア・アギ・PKファイアー…同じ役割の魔法が、RPGごとにどう呼ばれているかを比較する辞典。${STATS.games}作品・${STATS.magics.toLocaleString()}種の魔法と、作品ごとの魔法体系を収録。`}
   jsonld={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'RPG魔法辞典', url: Astro.site?.href, inLanguage: 'ja', description: 'RPGの魔法の呼び名を作品横断で比較する辞典' }]}>
-  <main class="home2">
-    <section class="h-top wrap">
-      <div class="h-title">
-        <span class="k-lbl">{statsText}</span>
-        <h1>RPG魔法辞典</h1>
-        <p>あのゲームの「あの魔法」、別のRPGでは何て呼ぶ？</p>
-      </div>
-      <div class="h-search">
+  <main class="home3">
+    <section class="h-hero wrap">
+      <div class="h-intro">
+        <h1>あの魔法は、<br />別のRPGで何と呼ぶ？</h1>
+        <p class="h-lede">同じ役割の魔法を、作品ごとに並べて引ける辞典です。{STATS.games}作品、{STATS.magics.toLocaleString()}種の魔法を収録しています。</p>
         <Search size="lg" />
-        <div class="h-ex"><span class="note">検索の例</span>{examples.map((x) => <button class="chip-ex" type="button" data-fill={x}>{x}</button>)}</div>
+        <p class="h-ex"><span>例：</span>{examples.map((x) => <button class="chip-ex" type="button" data-fill={x}>{x}</button>)}</p>
       </div>
-      <div class="h-eg">
-        <span class="k-lbl">たとえば</span>
-        <p class="eg">
-          {eg.map(({ gid, m }, i) => (
-            <>
-              <span class="eg-j">{i === 0 ? `${LABEL[gid]}の` : `${LABEL[gid]}なら`}</span><a class="eg-n min" href={magicUrl(m)}>「{m.name}」</a><span class="eg-j">{i === 0 ? 'は、' : i === eg.length - 1 ? '。' : '、'}</span>
-            </>
+
+      <div class="h-table">
+        <div class="h-tabs" role="group" aria-label="比べる魔法の種類">
+          {heroTabs.map((p) => (
+            <button type="button" class="h-tab" data-cmp-tab={p.key} aria-pressed={p.key === HERO_START ? 'true' : 'false'}>
+              <span class="sw" style={swatchStyle(p.E)} aria-hidden="true"></span>{TAB_LABEL[p.key]}
+            </button>
           ))}
-        </p>
-        <div class="eg-links">
-          <a class="act" href={egCompare.href}>氷の攻撃魔法を、{egCompare.nGames}作品で比べる →</a>
-          <span class="spacer"></span>
-          <span class="note">ほかの言い換え</span>
-          <a href={compareUrl('fire', 'atk')}>炎の攻撃</a><a href={compareUrl('thunder', 'atk')}>雷の攻撃</a><a href={compareUrl(null, 'heal')}>回復</a>
         </div>
+        {heroTabs.map((p) => (
+          <div class="h-panel" data-cmp-panel={p.key} hidden={p.key !== HERO_START} style={`--bar:${p.E ? p.E.color : 'var(--ink)'}`}>
+            <p class="h-cap"><span>{TAB_LABEL[p.key]}魔法　いちばん下の段階</span><span class="note">{p.nGames}作品のうち{p.rows.length}作品</span></p>
+            {p.rows.map(({ g, first, upper }) => (
+              <a class="h-row" href={magicUrl(first)}>
+                <span class="h-game">{g.name}</span>
+                <span class="h-names"><span class="min h-name">{first.name}</span>{upper.length > 0 && <span class="note">上位：{upper.map((c) => c.name).join('　')}</span>}</span>
+              </a>
+            ))}
+            <a class="h-more" href={p.href}>{TAB_LABEL[p.key]}魔法を、{p.nGames}作品すべてで比べる</a>
+          </div>
+        ))}
       </div>
     </section>
 
-    <section class="h-today" aria-labelledby="today-h">
-      <div class="wrap h-today-in">
+    <nav class="h-find" aria-labelledby="find-h">
+      <div class="wrap">
+        <h2 id="find-h" class="min">属性・用途・作品から探す</h2>
+        <div class="f-grid">
+          <span class="f-lbl">属性</span>
+          <div class="f-chips">{findEls.map((e) => <a class="f-chip" href={compareUrl(e.id, 'atk')}><span class="sw" style={swatchStyle(e)} aria-hidden="true"></span>{e.id === 'none' ? '無属性' : e.name}</a>)}<a class="f-chip" href="/element">属性・用途の一覧</a></div>
+          <span class="f-lbl">用途</span>
+          <div class="f-chips">{findFx.map((f) => <a class="f-chip" href={compareUrl(null, f.id)}>{f.name}</a>)}</div>
+          <span class="f-lbl">作品</span>
+          <div class="f-chips">{findGames.map((g) => <a class="f-chip" href={systemUrl(g.id)}>{g.name}</a>)}<a class="f-chip" href="/game">{STATS.games}作品すべて</a></div>
+        </div>
+      </div>
+    </nav>
+
+    <section class="h-today wrap" aria-labelledby="today-h">
+      <div class="t-grid">
         <div class="t-main">
-          <div class="t-head"><h2 class="k-lbl" id="today-h">今日の魔法</h2><span class="note">{dateStr}</span></div>
-          <span class="t-game">{tG.name} ／ {tG.sys}</span>
+          <h2 class="t-date" id="today-h">今日の魔法<span>{dateStr}</span></h2>
+          <p class="t-game">{tG.name} ／ {tG.sys}</p>
           <a class="t-name min" href={magicUrl(tm)}>{tm.name}</a>
           <p class="t-lead">{todayLead.head}{todayLead.chain && <>{todayLead.chain.root}系統の{todayLead.chain.tier}段目（全{todayLead.chain.n}段）。</>}</p>
+          <div class="t-act">
+            <a class="btn btn-solid" href={magicUrl(tm)}>この{sysName}の項目を開く</a>
+            <a class="act" href="#" data-random>別の魔法を引く</a>
+          </div>
           {tG.shop?.[0] && <div class="t-buy"><BuyBox game={tG} compact /></div>}
-          {todayChain.length > 1 && (
-            <>
-              <span class="k-lbl t-toc-h">{todayChain[0].m.name}の系統（全{todayChain.length}段）</span>
-              <ol class="t-toc">
-                {todayChain.map((c, i) => <li><a href={c.href} aria-current={c.cur ? 'page' : undefined}><span class="k">{KANJI[i] ?? i + 1}</span><span class="t">{c.m.name}</span><span class="ph">{c.m.scope ?? `${i + 1}段目`}</span></a></li>)}
-              </ol>
-            </>
-          )}
-          <div class="t-act"><a class="btn-ink" href={magicUrl(tm)}>この{sysName}を見る →</a><a class="act" href="#" data-random>ランダムに引く →</a></div>
         </div>
-        <aside class="t-mem" aria-label="みんなの思い出">
-          <span class="k-lbl">みんなの思い出</span>
-          <p class="t-q">「{tm.name}」で、何を思い出す？</p>
+        <aside class="t-mem" aria-labelledby="mem-h">
+          <h2 class="min" id="mem-h">{tm.name}で思い出すこと</h2>
           <p class="t-q-sub">「これ、何だっけ？」となるRPGの魔法を、毎日ひとつ。ひとこと添えて、遊んだ人と共有できます。</p>
-          <span class="note">{tm.name} ／ {tG.short}</span>
-          <span class="spacer"></span>
-          <a class="act" href={`${magicUrl(tm)}#mem-h`}>ひとこと残す →</a>
+          <a class="btn btn-line" href={`${magicUrl(tm)}#mem-h`}>ひとことを残す</a>
         </aside>
       </div>
     </section>
 
-    <section class="h-essay" aria-labelledby="essay-h">
-      <div class="wrap">
-        <div class="e-head"><h2 class="min" id="essay-h">魔法のある世界を考える</h2><span class="note">名前の付け方から、作品ごとの世界の作りを読む</span></div>
-        <div class="e-grid">
-          <a class="e-lead" href={BLUEPRINT_TIER_URL}><span class="note">魔法世界の設計図 ／ {reading.tierGames}作品</span><p class="min">魔法の段階は、どう名付ける？</p><p class="e-lede">メラ → メラミ → メラゾーマ。ファイア → ファイラ → ファイガ。強くなったときの名前の付け方を、{reading.tierTypes}つの型に分けました。</p><span class="act">読む →</span></a>
-          <a href="/names"><span class="note">呼び方 ／ {reading.namingTerms}通り</span><p class="min">呪文・術・PSI。「魔法」を何と呼ぶ？</p><span class="act">読む →</span></a>
-          <a href="/about"><span class="note">この辞典について</span><p class="min">あの頃、夢中だった。名前を眺めるための辞典</p><span class="act">読む →</span></a>
-        </div>
+    <section class="h-read wrap" aria-labelledby="read-h">
+      <h2 id="read-h" class="min">読みもの　魔法のある世界を考える</h2>
+      <div class="r-list">
+        <a class="r-row" href={BLUEPRINT_TIER_URL}><span class="min r-t">魔法の段階は、どう名付ける？</span><span class="note">魔法世界の設計図　{reading.tierGames}作品を{reading.tierTypes}つの型に</span></a>
+        <a class="r-row" href="/names"><span class="min r-t">呪文・術・PSI。「魔法」を何と呼ぶ？</span><span class="note">魔法の呼び方　{reading.namingTerms}通り</span></a>
+        <a class="r-row" href="/about"><span class="min r-t">あの頃、夢中だった。名前を眺めるための辞典</span><span class="note">この辞典について</span></a>
       </div>
     </section>
-
-    <nav class="h-find wrap" aria-label="探す">
-      <b>探す</b>
-      <span class="note">属性</span>{findEls.map((e) => <a href={`/element/${e.id}`}>{e.name}</a>)}
-      <span class="note">用途</span>{findFx.map((f) => <a href={compareUrl(null, f.id)}>{f.name}</a>)}
-      <span class="note">ほか</span><a href="/game">作品から（{STATS.games}作品）</a><a href="/names">魔法の呼び方から</a>
-    </nav>
   </main>
 </Base>

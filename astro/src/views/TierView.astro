@@ -128,7 +128,7 @@ const crumb = en ? 'Magic world blueprint: spell tiers' : '魔法世界の設計
 
     <section class="sec">
       <Chapter title={en ? 'Using it in your own world' : '自分の世界で使うなら'} note={en ? 'Questions for choosing a type' : '型を選ぶための問い'} />
-      <div class="card box"><ol class="rules" style="margin-top:0">{D.questions.map((q, i) => <li><b>{String(i + 1).padStart(2, '0')}</b><span>{q}</span></li>)}</ol></div>
+      <div class="card box"><ol class="rules" style="margin-top:0">{D.questions.map((q) => <li>{q}</li>)}</ol></div>
     </section>
 
     <p class="disclaimer">{en
