@@ -106,7 +106,12 @@ a.card:hover { border-color: var(--ink); }
 .hdr-in { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding-block: 10px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
 .logo:hover { color: var(--ink); }
-.seal { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #f8f1e1; font: 800 17px/1 var(--f-min); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.18); }
+/* ロゴ：本のマーク（rpgspellbook-brand の logo-mark.svg をインライン化。色はトークンから）＋ 明朝のサイト名（文字は画像にしない） */
+.logo > span { font-family: var(--f-min); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 30px; height: 30px; flex: none; }
+.lm-r { fill: var(--acc); }
+.lm-k { fill: var(--ink); }
+.lm-p { stroke: var(--paper); stroke-width: 5.4; }
 .hdr-sp { flex: 1; }
 .gnav { display: flex; flex-wrap: wrap; gap: 2px; }
 .gnav a { padding: 8px 10px; border-radius: 3px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
