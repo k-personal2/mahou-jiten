@@ -18,7 +18,8 @@ const withLastmod = (item) => {
 };
 
 /**
- * /sitemap.xml（URL を直接並べた1ファイル）も出力する。先に Search Console へ送った URL なので残している。
+ * /sitemap.xml（URL を直接並べた1ファイル）も出力する。robots.txt と Search Console にはこちらを使う。
+ * Search Console では sitemap-index.xml が「取得できませんでした」のままで、一度も成功していない（2026-10-15、12-23 に確認。原因は不明）。
  * 中身は @astrojs/sitemap の sitemap-0.xml と同じ（URL の一覧は sitemap integration の1か所から出す）。
  * 5万件を超えて sitemap-1.xml に分かれたら1ファイルでは足りないため、ビルドを止めて知らせる
  */
@@ -38,6 +39,6 @@ export default defineConfig({
   // Cloudflare Pages は /foo/index.html を /foo/ にリダイレクトするため、
   // /foo.html で出力して /foo のまま配信させる（canonical とリンクを一致させる）
   build: { format: 'file' },
-  // sitemap-index.xml を出力（robots.txt に書くのはこちら）。plainSitemap はその後に動かす
+  // @astrojs/sitemap が sitemap-index.xml と sitemap-0.xml を出力し、そのあと plainSitemap が /sitemap.xml を作る
   integrations: [sitemap({ filter: inSitemap, serialize: withLastmod }), plainSitemap()],
 });

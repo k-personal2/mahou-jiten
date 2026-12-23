@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rpgspellbook.com/sitemap-index.xml
+Sitemap: https://rpgspellbook.com/sitemap.xml
