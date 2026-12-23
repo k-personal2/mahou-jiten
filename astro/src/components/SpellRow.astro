@@ -1,0 +1,35 @@
+---
+/** 比較ページの一覧の1行：作品名と、その作品での呼び名。先頭の名前を見出し語として大きく出す */
+import { gameById, magicUrl, subOf, systemUrl, type Magic } from '../lib/dict';
+import type { ListGame } from '../lib/names';
+interface Props { row: ListGame }
+const { g, chains, singles, all, more, inRep } = Astro.props.row;
+const first = (chains[0] ?? [singles[0] ?? all[0]?.[0] ?? more[0]])[0];
+/** 行の並び：段階のある系統 → 1種だけの魔法 → 全体版 */
+const lines: { ms: Magic[]; sep: string; label?: string }[] = [
+  ...chains.map((ms) => ({ ms, sep: '→' })),
+  ...(singles.length ? [{ ms: singles, sep: '／' }] : []),
+  ...all.filter((ms) => ms.length > 1).map((ms) => ({ ms, sep: '→', label: '全体' })),
+  ...(all.some((ms) => ms.length === 1) ? [{ ms: all.filter((ms) => ms.length === 1).flat(), sep: '／', label: '全体' }] : []),
+];
+const series = g.series?.replace(/シリーズ$/, '') ?? g.name;
+---
+<div class="sl-row">
+  <dt><a href={systemUrl(g.id)}>{inRep ? g.name : g.series ?? g.name}</a><small>{inRep ? subOf(first) : `${g.short}にはない`}</small></dt>
+  {lines.map(({ ms, sep, label }) => (
+    <dd>
+      {label && <span class="sl-lbl">{label}</span>}
+      {ms.map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true">{sep}</span>}<a class:list={['min', { 'sl-head': m === first }]} href={magicUrl(m)}>{m.name}</a></>)}
+    </dd>
+  ))}
+  {more.length > 0 && (inRep ? (
+    <dd>
+      <details class="sl-var">
+        <summary>{series}のほかの作品だけにある名前（{more.length}）</summary>
+        <p>{more.map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true">／</span>}<a class="min" href={magicUrl(m)}>{m.name}</a><small>{gameById[m.game].short}</small></>)}</p>
+      </details>
+    </dd>
+  ) : (
+    <dd>{more.map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true">／</span>}<a class:list={['min', { 'sl-head': m === first }]} href={magicUrl(m)}>{m.name}</a><small>{gameById[m.game].short}</small></>)}</dd>
+  ))}
+</div>

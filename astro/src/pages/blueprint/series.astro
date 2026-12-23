@@ -1,0 +1,46 @@
+---
+/** 読みもの：代表的なシリーズの魔法の対応表 */
+import Article from '../../components/Article.astro';
+import Chapter from '../../components/Chapter.astro';
+import Rich from '../../components/Rich.astro';
+import SeriesCell from '../../components/SeriesCell.astro';
+import { systemUrl } from '../../lib/dict';
+import { SERIES, ROLES, roleUrl, seriesCell } from '../../lib/series';
+import { NOTES_UPDATED } from '../../lib/notes';
+const table = ROLES.map((r) => ({ t: r.t, href: roleUrl(r), cells: SERIES.map(([id]) => seriesCell(id, r)) }));
+const reads: [string, string][] = [
+  ['ドラゴンクエストは、作った言葉を伸ばす', '{dq:メラ}→{dq:メラミ}→{dq:メラゾーマ}、{dq:ホイミ}→{dq:ベホイミ}。意味の分からない短い言葉に音を足し、「マ」「ベ」などの音でつながりを見せます。'],
+  ['FINAL FANTASYは、英語を縮めて「ラ」「ガ」', '{ff:ファイア}→{ff:ファイラ}→{ff:ファイガ}、{ff:ブリザド}→{ff:ブリザラ}→{ff:ブリザガ}。どの属性でも同じ語尾なので、1つ覚えるとほかの魔法の強さも分かります。'],
+  ['真・女神転生とペルソナは、名前を共有する', '{smt:アギ}、{smt:ブフ}、{smt:ジオ}、{smt:ディア}は両方にあります。風だけは{smt:ザン}と{persona:ガル}に分かれます。{smt:タルカジャ}・{smt:ラクカジャ}・{smt:スクカジャ}は、上げる魔法の語尾がそろっています。'],
+  ['MOTHERとポケモンは、見たままを言う', 'MOTHER2は{mother:PKファイアーα}から{mother:PKファイアーΩ}まで、ギリシャ文字で強さを示します。ポケモンは{pokemon:ひのこ}、{pokemon:かみなり}、{pokemon:なみのり}と、ふだん使う言葉が並びます。'],
+];
+---
+<Article id="series" title="ドラクエ・FF・メガテン・ペルソナの魔法対応表：ホイミはFFで何と呼ぶ？" h1="シリーズ別・魔法の対応表" crumb="シリーズ別・魔法の対応表" updated={NOTES_UPDATED}
+  description="メラはFFならファイア、メガテンならアギ。ドラゴンクエスト・FINAL FANTASY・真・女神転生・ペルソナ・MOTHER・ポケモンの魔法を、属性と働きごとに1つの表で対応させました。"
+  lead="ドラゴンクエストの「ホイミ」は、FINAL FANTASYなら「ケアル」、真・女神転生とペルソナなら「ディア」、MOTHERなら「ライフアップ」。6つのシリーズの魔法を、同じ働きごとに並べました。"
+  toc={[['table', '対応表'], ['reads', '名付け方の違い'], ['notes', '表の見方']]}>
+  <section class="sec" id="table">
+    <Chapter title="同じ働きの魔法の対応表" note="→ は段階順（右ほど強い）" />
+    <p class="note sp-only">表は横に動かせます。</p>
+    <div class="card tbl-wrap" tabindex="0" role="region" aria-label="シリーズ別の魔法の対応表">
+      <table class="tbl eqt">
+        <thead><tr><th scope="col">働き</th>{SERIES.map(([id, n]) => <th scope="col"><a href={systemUrl(id)}>{n}</a></th>)}</tr></thead>
+        <tbody>{table.map((r) => (
+          <tr><th scope="row"><a href={r.href}>{r.t}</a></th>{r.cells.map((c) => <td><SeriesCell cell={c} /></td>)}</tr>
+        ))}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="sec" id="reads">
+    <Chapter title="名付け方の違い" />
+    <div class="reads">{reads.map(([t, b]) => <article class="card notes-card"><h3>{t}</h3><p class="prose-sans"><Rich text={b} /></p></article>)}</div>
+  </section>
+  <section class="sec" id="notes">
+    <Chapter title="表の見方" />
+    <ul class="rules measure">
+      <li>1つの働きに、代表的な名前だけを載せています。ほかの系統や、ほかの作品での呼び名は、左の「働き」から開く一覧にあります。</li>
+      <li>FINAL FANTASYは『V』、真・女神転生は『III-NOCTURNE』、ペルソナは『5 ザ・ロイヤル』、MOTHERは『2』、ポケモンは『赤・緑』を基準にしました。基準の作品になく、シリーズのほかの作品にあるものは、作品名を添えています。</li>
+      <li>働きが近いものを並べた表で、威力や効果が同じという意味ではありません。「—」は、同じ働きの魔法を収録していないものです。</li>
+    </ul>
+  </section>
+</Article>

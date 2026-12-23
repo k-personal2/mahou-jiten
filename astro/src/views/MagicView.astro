@@ -6,9 +6,10 @@ import Chain from '../components/Chain.astro';
 import BuyBox from '../components/BuyBox.astro';
 import storiesData from '../data/stories.json';
 import {
-  PAGE_MAGICS, groupOf, appearancesOf, gameById, elById, fxById, chainOfMagic, compareRows, firstNames, strongOf, markStyle, magicUrl, systemUrl, type Magic,
+  PAGE_MAGICS, groupOf, appearancesOf, gameById, elById, fxById, chainOfMagic, compareRows, firstNames, strongOf, markStyle, type Magic,
 } from '../lib/dict';
 import { L, namingOf, type Lang } from '../lib/i18n';
+import { roleKey, sameNameOf } from '../lib/names';
 
 interface Props { m: Magic; lang?: Lang }
 const { m, lang = 'ja' } = Astro.props;
@@ -35,6 +36,10 @@ const others = otherRows.map(({ g, list }) => {
   return { g, list, eq, tier: en ? `Tier ${ei + 1}${ei < idx ? ' (top)' : ''}` : `${ei + 1}段目${ei < idx ? '・最上位' : ''}` };
 });
 const OTHERS_MAX = 12;
+// ほかのシリーズにある、同じ名前の魔法。役割が違うものもある
+const same = sameNameOf(m), sameDiff = same.some((x) => roleKey(x) !== roleKey(m));
+// 作品の説明は作品ページに全文がある。どの魔法ページも同じ文章にならないよう、日本語版は最初の一文だけ載せる
+const sysLead = en ? S.overview : S.overview?.match(/^[^。]*。/)?.[0] ?? S.overview;
 const what = kn ? (en ? `${t.fx(F)} (${kn}) spells` : `${F.name}（${kn}）の魔法`) : cmpTitle;
 const nGames = new Set(rows.map((r) => r.g.id)).size;
 
@@ -89,7 +94,6 @@ const segs = [...Array(Math.max(4, ch.length)).keys()];
 const home = en ? 'Home' : 'トップ';
 ---
 <Base title={pageTitle} description={description} jsonld={jsonld} active="compare" path={t.magic(m)} lang={lang}
-  noindex="google"
   crumbs={[{ name: home, path: t.url('/') }, { name: cmpTitle, path: cmpHref }, { name: nm, path: t.magic(m) }]}>
   <main class="wrap page">
     <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{home}</a><span>›</span><a href={cmpHref}>{cmpTitle}</a><span>›</span><span aria-current="page">{nm}</span></nav>
@@ -197,6 +201,19 @@ const home = en ? 'Home' : 'トップ';
       )}
     </section>
 
+    {same.length > 0 && (
+      <section class="sec">
+        <Chapter title={en ? `Other games with a spell called ${nm}` : `「${m.name}」という名前の魔法がある、ほかの作品`} note={en ? undefined : `${new Set(same.map((x) => x.game)).size}作品`} />
+        {sameDiff && <p class="sec-intro">{en ? 'Same name, but not always the same job.' : '名前は同じでも、作品によって役割が違います。'}</p>}
+        <div class="card others tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th scope="col">{en ? 'Game' : '作品'}</th><th scope="col">{en ? 'What it does' : '役割'}</th></tr></thead>
+            <tbody>{same.map((x) => <tr><th scope="row"><a class="mx-game" href={t.system(x.game)}>{t.game(gameById[x.game]).name}</a></th><td><a href={t.magic(x)}>{t.title(x.el, x.fx)}</a></td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
     {apps.length > 1 && (
       <section class="sec">
         <Chapter title={en ? `Games with ${nm}` : `${m.name}が出てくる作品`} note={en ? `${apps.length} games` : `${apps.length}作品`} />
@@ -242,7 +259,7 @@ const home = en ? 'Home' : 'トップ';
       </Chapter>
       <div class="two">
         <div class="card sys-card">
-          {S.overview && <p class="prose">{S.overview}</p>}
+          {sysLead && <p class="prose">{sysLead}</p>}
           <div class="sys-mini">
             {groups.map((gp) => (
               <div class:list={{ 'is-cur': gp.lines.some((ln) => ln.items.some((it) => it.cur)) }}>

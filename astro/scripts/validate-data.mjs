@@ -110,6 +110,24 @@ Object.entries(stages).forEach(([k, s]) => {
 stageDoc.types.forEach((t) => { if (t.sample && !stages[t.sample]?.examples.length) errors.push(`stage-types.${t.id}: sample ${t.sample} に例がない`); });
 stageDoc.notes.forEach((n) => n.refs.forEach((r) => { if (!gameIds.has(r.game)) errors.push(`stage-types の読みどころ: 未定義の作品 ${r.game}`); else namesOk(r.game, r.names, `読みどころ「${n.title}」`); }));
 
+// 比較ページの解説（compare-notes）と、Google に出す魔法の候補（google-magic）
+const notes = load('compare-notes'), magicIds = new Set(magics.map((m) => m.id));
+const linkIds = new Set([...elIds, ...Object.keys(fxById), 'naming', 'same-name', 'series', 'tier']);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(notes.updated)) errors.push(`compare-notes: updated は YYYY-MM-DD（${notes.updated}）`);
+Object.entries(notes.pages).forEach(([id, p]) => {
+  const w = `compare-notes.${id}`, isEl = elIds.has(id), kinds = fxById[id]?.kinds ?? {};
+  if (!isEl && !fxById[id]) errors.push(`${w}: 未定義の属性・用途`);
+  const pool = magics.filter((m) => (isEl ? m.fx === 'atk' && m.el === id : m.fx === id));
+  const texts = [p.scope, p.tip, ...p.reads.flatMap((r) => [r.t, r.b]), ...(p.families ?? []).map((f) => f.b), ...Object.values(p.kinds ?? {}).filter((v) => typeof v === 'string')].filter(Boolean);
+  texts.forEach((x) => {
+    [...x.matchAll(/\{([a-z0-9]+):([^}]+)\}/g)].forEach(([, g, n]) => { if (!hasName(g, n)) errors.push(`${w}: ${g} に「${n}」がない`); });
+    [...x.matchAll(/\[\[([^\]]+)\]\]/g)].forEach(([, k]) => { if (!linkIds.has(k)) errors.push(`${w}: リンク先 ${k} がない`); });
+  });
+  (p.families ?? []).forEach((f) => { const rx = new RegExp(f.re); if (!pool.some((m) => rx.test(m.name))) errors.push(`${w}: 型「${f.t}」に合う名前がない`); });
+  Object.keys(p.kinds ?? {}).forEach((k) => { if (!kinds[k]) errors.push(`${w}: 未定義の kind ${k}`); });
+});
+load('google-magic').ids.forEach((id) => { if (!magicIds.has(id)) errors.push(`google-magic: ${id} がない`); });
+
 if (noSrc) warns.push(`出典のない魔法 ${noSrc} 件`);
 warns.forEach((w) => console.warn('⚠ ' + w));
 if (errors.length) {

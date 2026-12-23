@@ -1,0 +1,109 @@
+---
+/** 読みもの：魔法の名前に多い音と長さ。数字はすべて lib/names.ts で数える */
+import Article from '../../components/Article.astro';
+import Chapter from '../../components/Chapter.astro';
+import Rich from '../../components/Rich.astro';
+import { EL, FX, elById, fxById, REP_GAMES, compareUrl, searchTitleOf } from '../../lib/dict';
+import { BASE_STATS, REP_NAMES, TIER_NAMES, statsOf, listOf, listMagics, pct } from '../../lib/names';
+import { NOTES_UPDATED } from '../../lib/notes';
+const cats = [...EL.map((e) => [e.id, 'atk'] as [string | null, string]), ...FX.filter((f) => f.id !== 'atk').map((f) => [null, f.id] as [string | null, string])]
+  .map(([el, fx]) => ({ title: searchTitleOf(el, fx), label: el ? `${elById[el].name === '無' ? '無属性' : elById[el].name}魔法` : fxById[fx].name, href: compareUrl(el, fx), st: statsOf(listMagics(listOf(el, fx))) }));
+const byVoiced = [...cats].sort((a, b) => b.st.voiced - a.st.voiced), byMora = [...cats].sort((a, b) => a.st.mora - b.st.mora);
+const top = byVoiced[0], low = byVoiced[byVoiced.length - 1], head = [...cats].sort((a, b) => b.st.head - a.st.head).slice(0, 3);
+const T = TIER_NAMES, share = (n: number) => pct(n / T.n), avg = pct(BASE_STATS.voiced);
+const rowTop = [...cats].filter((c) => c.st.row).sort((a, b) => b.st.row!.share - a.st.row!.share).slice(0, 6);
+const total = REP_NAMES.length.toLocaleString();
+const title = `魔法の名前の付け方：RPG${REP_GAMES.length}作品・${total}の名前を数えて分かった音と長さ`;
+---
+<Article id="naming" title={title} h1="魔法らしい名前は、どんな音でできている？" crumb="魔法の名前に多い音と長さ" updated={NOTES_UPDATED}
+  description={`RPG${REP_GAMES.length}作品の魔法の名前${total}を数え、濁音の割合、段階が上がったときの長さ、最初の音を属性・用途ごとに比べました。オリジナルの魔法を名付けるときの手がかりもまとめています。`}
+  lead={`メラゾーマ、ドルモーア、ザラキ。強そうな魔法、こわそうな魔法の名前には、似た音が入っていそうです。${REP_GAMES.length}作品の${total}の名前を実際に数えて、確かめました。`}
+  toc={[['answer', '分かったこと'], ['voiced', '濁音の割合'], ['tier', '強い魔法は長くなる'], ['head', '最初の音'], ['study', '研究では'], ['use', '名付けに使うなら'], ['method', '数え方']]}>
+
+  <section class="sec" id="answer">
+    <Chapter title="分かったこと" />
+    <div class="card box"><ul class="rules" style="margin-top:0">
+      <li>濁音を含む名前がいちばん多いのは{top.title}で{pct(top.st.voiced)}。いちばん少ないのは{low.title}で{pct(low.st.voiced)}です（全体は{avg}）。</li>
+      <li>強い版の名前は長くなります。段階のある{T.n}系統のうち{T.length.up}系統（{share(T.length.up)}）で、いちばん上の名前が最初の名前より長くなっていました。</li>
+      <li>名前がいちばん短いのは{byMora[0].title}（平均{byMora[0].st.mora.toFixed(1)}音）、いちばん長いのは{byMora[byMora.length - 1].title}（平均{byMora[byMora.length - 1].st.mora.toFixed(1)}音）です。</li>
+    </ul></div>
+  </section>
+
+  <section class="sec" id="voiced">
+    <Chapter title="闇・氷・雷には濁音が多く、回復や移動には少ない" note={`濁音を含む名前の割合　全体は${avg}`} />
+    <p class="sec-intro">ガ・ザ・ダ・バ行のように、濁点の付く音が1つでも入る名前の割合です。点線は、魔法全体の{avg}を示します。</p>
+    <div class="card meter-card">
+      <table class="meter" style={`--avg:${BASE_STATS.voiced}`}>
+        <caption class="note">属性・用途ごとの、濁音を含む名前の割合（多い順）</caption>
+        <thead><tr><th scope="col">魔法の種類</th><th scope="col">割合</th><th scope="col">名前の数</th></tr></thead>
+        <tbody>{byVoiced.map((c) => (
+          <tr><th scope="row"><a href={c.href}>{c.label}</a></th><td><span class="meter-bar" aria-hidden="true"><i style={`width:${(c.st.voiced * 100).toFixed(1)}%`}></i></span><span class="meter-v">{pct(c.st.voiced)}</span></td><td class="meter-n">{c.st.n}</td></tr>
+        ))}</tbody>
+      </table>
+    </div>
+    <div class="reads" style="margin-top:12px">
+      <article class="card notes-card"><h3>濁音で始まる名前に絞ると</h3><p class="prose-sans">濁音で始まる名前の割合は、{head.map((c) => `${c.title}が${pct(c.st.head)}`).join('、')}。全体の{pct(BASE_STATS.head)}を大きく上回ります。<Rich text="{dq:ドルマ}、{dq:ザキ}、{rsaga:デスハンド}、{ff:ブリザド}のように、出だしに濁った音を置いた名前が多いためです。" /></p></article>
+      <article class="card notes-card"><h3>回復がやわらかく聞こえる理由</h3><p class="prose-sans"><Rich text="{dq:ホイミ}、{ff:ケアル}、{seiken2:ヒールウォーター}。回復魔法には、濁点のない名前が多く見られます。ただし{smt:ディア}や{wiz:ディオス}のような例もあり、濁音を使ってはいけないという決まりではありません。" /></p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="tier">
+    <Chapter title="強い魔法ほど、名前は長くなる" note={`段階のある${T.n}系統で比較`} />
+    <div class="card tbl-wrap" tabindex="0" role="region" aria-label="段階が上がったときの名前の変化">
+      <table class="tbl">
+        <thead><tr><th scope="col">最初と、いちばん上の名前を比べると</th><th scope="col">増えた</th><th scope="col">同じ</th><th scope="col">減った</th></tr></thead>
+        <tbody>
+          {([['名前の長さ', T.length], ['濁音の数', T.voiced]] as const).map(([l, x]) => <tr><th scope="row">{l}</th>{[x.up, x.same, x.down].map((n) => <td>{n}系統<span class="note">（{share(n)}）</span></td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    <div class="prose-sans measure" style="margin-top:16px">
+      <p>3段以上ある{T.three.n}系統の平均では、1段目が{T.three.mora[0].toFixed(1)}音、2段目が{T.three.mora[1].toFixed(1)}音、3段目が{T.three.mora[2].toFixed(1)}音。<Rich text="{dq:メラ}→{dq:メラミ}→{dq:メラゾーマ}のように、もとの名前に音を足して強くする付け方が主流です。" /></p>
+      <p><Rich text="長さを変えずに強くする作品もあります。FINAL FANTASY Vの{ff:ファイア}→{ff:ファイラ}→{ff:ファイガ}は、3つとも同じ長さのまま、最後の音だけが替わります。いちばん上で使うのは、濁音の「ガ」です。段階の付け方は、[[tier]]で型に分けて紹介しています。" /></p>
+    </div>
+  </section>
+
+  <section class="sec" id="head">
+    <Chapter title="同じ行に集まる、最初の音" note="かたよりの大きい順に6つ" />
+    <div class="card tbl-wrap" tabindex="0" role="region" aria-label="最初の音がかたよる魔法の種類">
+      <table class="tbl"><thead><tr><th scope="col">魔法の種類</th><th scope="col">いちばん多い最初の音</th><th scope="col">割合</th></tr></thead>
+        <tbody>{rowTop.map((c) => <tr><th scope="row"><a href={c.href}>{c.title}</a></th><td>{c.st.row!.name}行</td><td>{pct(c.st.row!.share)}</td></tr>)}</tbody></table>
+    </div>
+    <p class="prose-sans measure" style="margin-top:16px"><Rich text="これは音の印象というより、もとの言葉のかたよりです。炎なら「ファイア」「フレイム」「火」、蘇生なら「レイズ」「リバイブ」「リカーム」。同じ意味の言葉を選べば、出だしの音も似てきます。ほかの作品と似た響きを避けたいときは、最初の音をずらすだけでも印象が変わります。" /></p>
+  </section>
+
+  <section class="sec" id="study">
+    <Chapter title="研究では、どう言われている？" />
+    <div class="prose-sans measure">
+      <p>音と意味の印象の結びつきは「音象徴」と呼ばれ、ゲームの名前を題材にした研究があります。</p>
+      <p>熊谷学而さんらの研究（2020年）は、FINAL FANTASYの呪文のレベルと、名前に含まれる濁音の数に関係があり、長さとの関係は見られなかったと報告しています。同じ長さのまま「ガ」へ向かうFINAL FANTASYの名前と合う結果です。</p>
+      <p>川原繁人さんらの研究（2020年）は、ポケモンの技では、名前が長いほど攻撃力が高い傾向があると報告しています。濁音は「大きい」「重い」「暗い」「汚い」といった印象と結びつくとも紹介しています。</p>
+      <p>この辞典の数字は、作品をまたいで名前を単純に数えたものです。研究のような統計の検定はしていません。</p>
+    </div>
+    <ul class="src-list" style="margin-top:14px">
+      <li><a href="https://www.jstage.jst.go.jp/article/onseikenkyu/24/0/24_63/_article/-char/ja" rel="noopener" target="_blank">Kumagai, Yoshitake, Tanji, Matsuhashi（2020）『音声研究』24巻 63–70頁（J-STAGE）</a></li>
+      <li><a href="https://icu.repo.nii.ac.jp/record/4796/files/03_Kawahara_et_al.pdf" rel="noopener" target="_blank">Kawahara, Suzuki, Kumagai（2020）ICU Working Papers in Linguistics 10（PDF・英語）</a></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="use">
+    <Chapter title="名付けに使うなら" />
+    <div class="card box"><ol class="rules" style="margin-top:0">
+      <li>最初の名前は2〜4音に収める。強い版で音を足す余地が残ります。</li>
+      <li>重さやこわさを出したいときは、出だしに濁音を置いてみる。軽さややさしさを出したいときは、濁点を外した形と読み比べる。</li>
+      <li>段階の作り方を1つ決めて、全部の属性に当てはめる。覚える側は、1つの決まりで済みます。</li>
+      <li>声に出して読む。長い名前は、よく使う魔法より、切り札に回す。</li>
+      <li>できた名前が使われていないか、<a href="/element">属性・用途ごとの一覧</a>にある五十音順の索引で確かめる。</li>
+    </ol></div>
+  </section>
+
+  <section class="sec" id="method">
+    <Chapter title="数え方" />
+    <ul class="rules measure">
+      <li>シリーズは代表作品1つで数え、同じ作品の同じ名前は1回だけ数えました。</li>
+      <li>音の割合と長さは、読みの分かる{BASE_STATS.read.toLocaleString()}の名前で計算しました。長さは拍の数で、小さい「ャ」「ィ」は前の字と合わせて1音、「ッ」「ン」「ー」は1音です。</li>
+      <li>パ行の半濁音は、濁音に含めていません。</li>
+      <li>名前の少ない種類は、数件の違いで割合が大きく動きます。</li>
+    </ul>
+  </section>
+</Article>

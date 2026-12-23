@@ -1,0 +1,35 @@
+---
+/** 魔法の索引（日本語版 /magic は五十音順、英語版 /en/magic は A–Z 順） */
+import Base from '../layouts/Base.astro';
+import Chapter from '../components/Chapter.astro';
+import { PAGE_MAGICS, gameById, type Magic } from '../lib/dict';
+import { magicsByKana } from '../lib/names';
+import { L, type Lang } from '../lib/i18n';
+interface Props { lang?: Lang }
+const { lang = 'ja' } = Astro.props;
+const t = L(lang), en = t.en, path = t.url('/magic');
+const byAlpha = (ms: Magic[]) => {
+  const key = (m: Magic) => t.name(m).normalize('NFD').replace(/[^A-Za-z0-9 ]/g, '').trim();
+  const rows = new Map<string, Magic[]>();
+  [...ms].sort((a, b) => key(a).localeCompare(key(b), 'en')).forEach((m) => { const c = key(m)[0]?.toUpperCase() ?? '', r = /[A-Z]/.test(c) ? c : '0–9'; rows.set(r, [...(rows.get(r) ?? []), m]); });
+  return [...rows].map(([row, list]) => ({ row, list })).sort((a, b) => Number(a.row === '0–9') - Number(b.row === '0–9') || a.row.localeCompare(b.row));
+};
+const rows = en ? byAlpha(PAGE_MAGICS) : magicsByKana(PAGE_MAGICS);
+const n = PAGE_MAGICS.length.toLocaleString(), h1 = en ? 'All spells, A to Z' : '魔法一覧（五十音順）', home = en ? 'Home' : 'トップ';
+---
+<Base title={en ? 'All spells, A to Z | RPG Spell Name Thesaurus' : '魔法一覧（五十音順）｜RPG魔法辞典'} path={path} active="compare" lang={lang}
+  description={en ? `All ${n} spells in this dictionary, listed alphabetically with the game each one comes from.` : `収録している${n}種の魔法を、五十音順に並べた索引です。魔法名と作品名から、それぞれの魔法のページを開けます。`}
+  crumbs={[{ name: home, path: t.url('/') }, { name: h1, path }]}>
+  <main class="wrap page">
+    <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{home}</a><span>›</span><span aria-current="page">{h1}</span></nav>
+    <h1 class="p-title">{h1}</h1>
+    <p class="p-lead measure">{en ? `${n} spells, each with the game it comes from.` : `収録している${n}種の魔法の索引です。カッコの中は作品名です。`}</p>
+    <nav class="toc" aria-label={en ? 'Letters' : '行へ移動'}>{rows.map((r, i) => <a class="chip" href={`#r${i + 1}`}>{r.row.replace(/（.*/, '')}</a>)}</nav>
+    {rows.map((r, i) => (
+      <section class="sec mi-sec" id={`r${i + 1}`}>
+        <Chapter title={r.row} note={en ? `${r.list.length} spells` : `${r.list.length}種`} />
+        <ul class="mi-list">{r.list.map((m) => <li><a href={t.magic(m)}>{t.name(m)}</a><small>{en ? ` (${t.game(gameById[m.game]).short})` : `（${gameById[m.game].short}）`}</small></li>)}</ul>
+      </section>
+    ))}
+  </main>
+</Base>

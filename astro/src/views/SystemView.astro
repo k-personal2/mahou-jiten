@@ -10,6 +10,9 @@ import {
   STAGES, stageTypeById, scopeTypeById, stageTypeUrl, BLUEPRINT_TIER_URL,
 } from '../lib/dict';
 import { L, type Lang } from '../lib/i18n';
+import SeriesCell from '../components/SeriesCell.astro';
+import { BASE_STATS, namesOf, pct, sameNameOf, statsOf } from '../lib/names';
+import { roleUrl, rolesOfGame } from '../lib/series';
 
 interface Props { g: Game; lang?: Lang }
 const { g, lang = 'ja' } = Astro.props;
@@ -38,6 +41,15 @@ const src = [...(SJ.src ?? []), ...(R?.src ?? [])].filter((s, i, a) => a.findInd
 const isSeries = g.name.endsWith('（シリーズ）');
 const sysTitle = en ? `Magic in ${GN.name}` : `${g.name}の魔法体系`;
 const overview = S.overview;
+// 検索される言い方「〇〇の呪文一覧」を見出しにする（日本語版）。「PSI」「エナジー」など魔法と分からない呼び方には（魔法）を添える
+const sysWord = g.sys === 'なし' ? '魔法' : /（魔法）|^魔法（/.test(g.sys) ? '魔法' : /魔法|術|呪文/.test(g.sys) ? g.sys : `${g.sys}（魔法）`;
+const h1 = en || !count ? sysTitle : `${g.name}の${sysWord}一覧`;
+// ほかの作品と比べる（日本語版だけ）：働きごとの対応と、同じ名前の魔法
+const own = en ? [] : namesOf(MAGICS.filter((m) => m.game === g.id));
+const roles = en ? null : rolesOfGame(g.id);
+const shared = own.map((m) => ({ m, games: [...new Set(sameNameOf(m).map((x) => x.game))].map((id) => REP_GAMES.find((x) => x.id === id)!) }))
+  .filter((x) => x.games.length).sort((a, b) => b.games.length - a.games.length);
+const SHARED_MAX = 10, st = own.length >= 10 ? statsOf(own) : null;
 // 作品の魔法体系を、魔法ページ（DefinedTerm）がまとまる語彙集として示す
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: sysTitle, ...(overview ? { description: overview } : {}),
@@ -45,10 +57,10 @@ const jsonld = [{
   ...(R && !isSeries ? { about: { '@type': 'VideoGame', name: en ? GN.name : g.name, datePublished: R.date, gamePlatform: en ? t.platforms(R).split(', ') : R.platforms } } : {}),
 }];
 const home = en ? 'Home' : 'トップ', byGame = en ? 'Find by game' : '作品から探す';
-const pageTitle = en ? `Magic in ${GN.name}: how spells are named and tiered | RPG Spell Name Thesaurus` : `${g.name}の魔法体系｜RPG魔法辞典`;
+const pageTitle = en ? `Magic in ${GN.name}: how spells are named and tiered | RPG Spell Name Thesaurus` : count ? `${g.name}の${sysWord}一覧（${count}種）と魔法体系｜RPG魔法辞典` : `${sysTitle}｜RPG魔法辞典`;
 const description = en
   ? (overview ? overview.slice(0, 155) : `How ${GN.name} names, groups and tiers its ${t.sys(g.sys).toLowerCase()}: ${count} spells listed.`)
-  : SJ.overview.slice(0, 110);
+  : count ? `${g.name}の${sysWord}${count}種を用途ごとに一覧。ほかのRPGでの呼び名も比べられます。${SJ.overview}`.slice(0, 120) : SJ.overview.slice(0, 110);
 const releaseNote = t.releaseNote(g), basis = t.basis(g);
 ---
 <Base title={pageTitle} description={description} active="games" path={t.system(g.id)} jsonld={jsonld} lang={lang}
@@ -56,13 +68,20 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
   <main class="wrap page">
     <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{home}</a><span>›</span><a href={t.url('/game')}>{byGame}</a><span>›</span><span>{GN.name}</span><span>›</span><span aria-current="page">{en ? 'Magic system' : '魔法体系'}</span></nav>
     <p class="p-meta lbl">{en ? `Calls magic “${t.sys(g.sys)}”, ${count} spells listed here` : `魔法の呼び方は「${g.sys}」　このサイトでの収録は${count}種`}</p>
-    <h1 class="p-title is-kicker">{sysTitle}</h1>
+    <h1 class="p-title is-kicker">{h1}</h1>
     {(R || basis) && (
       <div class="p-notes">
         {en && <p lang="ja">{g.name}</p>}
         {R && <p>{en ? 'First released: ' : '最初の発売：'}<time datetime={R.date}>{t.release(R)}</time>{en ? ` (${t.platforms(R)})` : `（${t.platforms(R)}）`}{releaseNote && (en ? `. ${releaseNote.replace(/\.$/, '')}` : `。${releaseNote.replace(/。$/, '')}`)}</p>}
         {basis && <p>{en ? 'Based on: ' : '収録の基準：'}{basis}</p>}
       </div>
+    )}
+    {!en && sections.length > 0 && (
+      <nav class="toc" aria-label="このページの目次">
+        {sections.map((s, i) => <a class="chip" href={`#list-${i + 1}`}>{s.title}（{s.n}）</a>)}
+        {roles && roles.rows.length > 0 && <a class="chip" href="#equiv">ほかの作品では？</a>}
+        {own.length > 0 && <a class="chip" href="#same-name">ほかの作品にもある名前</a>}
+      </nav>
     )}
     {S.verdict && <div class="card verdict"><span class="lbl">{en ? 'Why we list it this way' : '収録の判断'}</span><p>{S.verdict}</p></div>}
 
@@ -134,8 +153,8 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
       </section>
     )}
 
-    {sections.map((s) => (
-      <section class="sec">
+    {sections.map((s, i) => (
+      <section class="sec" id={`list-${i + 1}`}>
         <Chapter title={s.title} note={en ? `${s.n} spells` : `${s.n}種`} />
         <div class="card sys-table">
           {s.groups.map((gp) => (
@@ -147,6 +166,35 @@ const releaseNote = t.releaseNote(g), basis = t.basis(g);
         </div>
       </section>
     ))}
+
+    {roles && roles.rows.length > 0 && (
+      <section class="sec" id="equiv">
+        <Chapter title={`${g.name}の${sysWord}は、ほかの作品では？`} note="→ は段階順（右ほど強い）">
+          <a class="more" href="/blueprint/series">シリーズ別の対応表</a>
+        </Chapter>
+        <p class="note sp-only">表は横に動かせます。</p>
+        <div class="card tbl-wrap" tabindex="0" role="region" aria-label={`${g.name}とほかの作品の魔法の対応表`}>
+          <table class="tbl eqt eqt-g">
+            <thead><tr><th scope="col">働き</th><th scope="col">{g.short}</th>{roles.cols.map(([id, n]) => <th scope="col"><a href={t.system(id)}>{n}</a></th>)}</tr></thead>
+            <tbody>{roles.rows.map(({ r, ms, cells }) => (
+              <tr><th scope="row"><a href={roleUrl(r)}>{r.t}</a></th><td><SeriesCell cell={{ ms, sep: '→' }} /></td>{cells.map((c) => <td><SeriesCell cell={c} /></td>)}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:8px">働きが近いものを1系統ずつ並べた表です。威力や効果が同じという意味ではありません。</p>
+      </section>
+    )}
+
+    {own.length > 0 && (
+      <section class="sec" id="same-name">
+        <Chapter title="ほかの作品にもある名前" note={`${own.length}通りのうち${shared.length}通り`}>
+          <a class="more" href="/blueprint/same-name">同じ名前なのに違う魔法</a>
+        </Chapter>
+        <p class="sec-intro">{shared.length ? `${own.length}通りの名前のうち、${shared.length}通りはほかのシリーズの代表作品にもあります。${own.length > shared.length ? `残りの${own.length - shared.length}通りは、代表作品どうしで比べたかぎり、ほかにない名前です。` : ''}` : `${own.length}通りの名前は、どれも代表作品どうしで比べたかぎり、ほかにない名前です。`}{st && `名前の長さは平均${st.mora.toFixed(1)}音（全作品の平均は${BASE_STATS.mora.toFixed(1)}音）、濁音を含む名前は${pct(st.voiced)}（全作品では${pct(BASE_STATS.voiced)}）です。`}</p>
+        {shared.length > 0 && <dl class="sl sl-shared">{shared.slice(0, SHARED_MAX).map(({ m, games }) => <div class="sl-row"><dt><a class="min" href={t.magic(m)}>{m.name}</a><small>ほか{games.length}作品</small></dt><dd>{games.map((x) => x.name).join('、')}</dd></div>)}</dl>}
+        {shared.length > SHARED_MAX && <details class="sl-more"><summary class="btn btn-line">残り{shared.length - SHARED_MAX}通りを表示</summary><dl class="sl sl-shared">{shared.slice(SHARED_MAX).map(({ m, games }) => <div class="sl-row"><dt><a class="min" href={t.magic(m)}>{m.name}</a><small>ほか{games.length}作品</small></dt><dd>{games.map((x) => x.name).join('、')}</dd></div>)}</dl></details>}
+      </section>
+    )}
 
     {siblings.length > 1 && (
       <section class="sec">

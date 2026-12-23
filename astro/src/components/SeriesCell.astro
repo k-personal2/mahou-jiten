@@ -1,0 +1,8 @@
+---
+/** 対応表の1マス：魔法名を系統の順に並べる。収録がなければ — */
+import { magicUrl } from '../lib/dict';
+import type { Cell } from '../lib/series';
+interface Props { cell: Cell | null }
+const { cell: c } = Astro.props;
+---
+{c ? <>{c.ms.map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true"> {c.sep} </span>}<a class="min" href={magicUrl(m)}>{m.name}</a></>)}{c.from && <small>{c.from}</small>}</> : <span class="mx-none"><span aria-hidden="true">—</span><span class="vh">収録なし</span></span>}

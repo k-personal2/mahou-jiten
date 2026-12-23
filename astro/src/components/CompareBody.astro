@@ -1,0 +1,158 @@
+---
+/**
+ * 比較ページの本文（日本語版）。一覧 → 名付け方の型 → 読みどころ → 同じ名前 → 名付けのヒント → 段階対応表 → 索引。
+ * 文章は data/compare-notes.json、数字と例の名前はすべて収録データから出す
+ */
+import Chapter from './Chapter.astro';
+import Rich from './Rich.astro';
+import SpellList from './SpellList.astro';
+import { SYSTEMS, elById, compareRows, kindName, magicUrl, systemUrl, markStyle, strongOf, subOf, searchTitleOf } from '../lib/dict';
+import { listMagics, kindLists, familyOf, sharedNames, kanaIndex, statsOf, namesOf, BASE_STATS, REP_NAMES, baseRowShare, pct, type ListGame } from '../lib/names';
+import type { PageNote } from '../lib/notes';
+interface Props { el: string | null; fx: string; list: ListGame[]; note: PageNote; updated: string }
+const { el, fx, list, note, updated } = Astro.props;
+const E = el ? elById[el] : null, T = searchTitleOf(el, fx);
+const ms = listMagics(list), st = statsOf(ms);
+const kinds = kindLists(el, fx);
+const nGames = list.filter((x) => x.inRep).length;
+
+const families = (note.families ?? []).map((f) => ({ ...f, ...familyOf(ms, f.re) })).sort((a, b) => Number(a.t.startsWith('その作品だけ')) - Number(b.t.startsWith('その作品だけ')) || b.games - a.games);
+const EX_MAX = 10;
+const shared = sharedNames(namesOf(ms)), SHARED_MAX = 8;
+const index = kanaIndex([...ms, ...list.flatMap((x) => x.more)]);
+const indexN = index.reduce((a, r) => a + r.items.length, 0);
+
+// 段階対応表：2段以上ある系統だけ
+const rows = compareRows(el, fx).filter((r) => r.list.length > 1), ROWS_MAX = 12;
+const cols = [...Array(Math.max(0, ...rows.map((r) => r.list.length))).keys()];
+
+// 作品の中での属性の呼び名（同じ呼び名の作品をまとめる）
+const elNames = (() => {
+  const m = new Map<string, string[]>();
+  if (el) list.filter((x) => x.inRep).forEach(({ g }) => { const n = SYSTEMS[g.id]?.elementNames?.[el]; if (n) m.set(n, [...(m.get(n) ?? []), g.short]); });
+  return [...m];
+})();
+
+const label = (k: string | null) => (k ? `${kindName(fx, k)}魔法` : `基本の${T}`);
+const stats = [
+  { l: '濁音を含む名前', v: pct(st.voiced), s: `魔法全体は${pct(BASE_STATS.voiced)}` },
+  { l: '名前の長さ（平均）', v: `${st.mora.toFixed(1)}音`, s: `魔法全体は${BASE_STATS.mora.toFixed(1)}音` },
+  ...(st.row ? [{ l: 'いちばん多い最初の音', v: `${st.row.name}行 ${pct(st.row.share)}`, s: `魔法全体の${st.row.name}行は${pct(baseRowShare(st.row.name))}` }] : []),
+  { l: '漢字を含む名前', v: pct(st.kanji), s: `魔法全体は${pct(BASE_STATS.kanji)}` },
+];
+const toc = [
+  ['list', '作品別の一覧'], ...(families.length ? [['patterns', '名付け方の型']] : []), ['reads', '読みどころ'],
+  ...(shared.length > 1 ? [['shared', '同じ名前']] : []), ['naming', '名付けのヒント'], ['index', '五十音順の索引'],
+];
+const [y, mo, d] = updated.split('-').map(Number);
+---
+<nav class="toc" aria-label="このページの目次">{toc.map(([id, l]) => <a class="chip" href={`#${id}`}>{l}</a>)}</nav>
+
+<section class="sec" id="list">
+  <Chapter title={`作品別の${T}一覧`} note={`${nGames}作品・${namesOf(ms).length}種`} />
+  <p class="sec-intro"><Rich text={note.scope} stats={st} /></p>
+  {!kinds ? <SpellList list={list} /> : (
+    <>
+      {kinds.main.length > 1 && <nav class="toc sl-toc" aria-label="働きごとの一覧">{kinds.main.map((k) => <a class="chip" href={`#k-${k.kind ?? 'base'}`}>{k.kind ? kindName(fx, k.kind) : '基本'}<span class="note">{k.n}</span></a>)}{kinds.minor.length > 0 && <a class="chip" href="#k-other">そのほか</a>}</nav>}
+      {kinds.main.map((k) => (
+        <section class="sl-kind" id={`k-${k.kind ?? 'base'}`}>
+          <h3 class="h3">{label(k.kind)}<span class="note">{k.n}作品</span></h3>
+          {k.kind && note.kinds?.[k.kind] && <p class="sec-intro"><Rich text={note.kinds[k.kind]} stats={st} /></p>}
+          <SpellList list={k.list} limit={kinds.main.length > 1 ? 6 : 14} />
+        </section>
+      ))}
+      {kinds.minor.length > 0 && (
+        <section class="sl-kind" id="k-other">
+          <h3 class="h3">そのほかの{T.replace(/^その他の/, '')}</h3>
+          {kinds.minor.filter((k) => k.kind && note.kinds?.[k.kind]).map((k) => <p class="sec-intro"><Rich text={note.kinds![k.kind!]} stats={st} /></p>)}
+          <dl class="sl">
+            {kinds.minor.map((k) => (
+              <div class="sl-row">
+                <dt><b>{k.kind ? kindName(fx, k.kind) : '上のどれにも入らない'}</b></dt>
+                {k.list.filter((x) => x.inRep).map((x) => (
+                  <dd><span class="sl-lbl">{x.g.short}</span>{listMagics([x]).map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true">／</span>}<a class="min" href={magicUrl(m)}>{m.name}</a></>)}</dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </>
+  )}
+</section>
+
+{families.length > 0 && (
+  <section class="sec" id="patterns">
+    <Chapter title={`${T}の名付け方の型`} note="1つの名前が複数の型に入ることもあります" />
+    <div class="card pat-list">
+      {families.map((f) => (
+        <div class="pat">
+          <h3 class="pat-name">{f.t}<small>{f.games}作品・{f.items.length}通り</small></h3>
+          <div class="pat-body">
+            <p class="pat-ex">{f.items.slice(0, EX_MAX).map((it) => <a class="min" href={magicUrl(it.magic)}>{it.name}</a>)}{f.items.length > EX_MAX && <span class="note">ほか{f.items.length - EX_MAX}通り</span>}</p>
+            <p><Rich text={f.b} stats={st} /></p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<section class="sec" id="reads">
+  <Chapter title={`${T}の読みどころ`} />
+  <div class="reads">{note.reads.map((r) => <article class="card notes-card"><h3>{r.t}</h3><p class="prose-sans"><Rich text={r.b} stats={st} /></p></article>)}</div>
+</section>
+
+{shared.length > 1 && (
+  <section class="sec" id="shared">
+    <Chapter title={`2作品以上にある${T}の名前`} note={`${shared.length}通り`} />
+    {[shared.slice(0, SHARED_MAX), shared.slice(SHARED_MAX)].map((part, i) => {
+      const body = <dl class="sl sl-shared">{part.map((s) => <div class="sl-row"><dt><a class="min" href={magicUrl(s.magic)}>{s.name}</a><small>{s.games.length}作品</small></dt><dd>{s.games.map((g) => g.name).join('、')}</dd></div>)}</dl>;
+      return i === 0 ? body : part.length > 0 && <details class="sl-more"><summary class="btn btn-line"><span class="is-closed">残り{part.length}通りを表示</span><span class="is-open">残りの{part.length}通りを閉じる</span></summary>{body}</details>;
+    })}
+  </section>
+)}
+
+<section class="sec" id="naming">
+  <Chapter title={`オリジナルの${T}を名付けるなら`} />
+  <div class="card box"><p class="prose-sans measure"><Rich text={note.tip} stats={st} /></p></div>
+  <div class="stats">{stats.map((s) => <div class="card stat"><span class="lbl">{s.l}</span><span class="stat-v">{s.v}</span><span class="stat-s">{s.s}</span></div>)}</div>
+  <p class="note" style="margin-top:8px">魔法全体は、代表作品の{REP_NAMES.length.toLocaleString()}の名前で数えた値です。音に関する数字は、読みの分かる名前だけで数えています。</p>
+</section>
+
+{rows.length > 0 && (
+  <section class="sec pc-only">
+    <Chapter title="段階対応表" note="各作品の系統の中で何段目か。威力の厳密な一致ではありません" />
+    <div class="card others tbl-wrap" style={`--g:${strongOf(E)}`} tabindex="0" role="region" aria-label={`${T}の段階対応表`}>
+      <table class="tbl mx">
+        <thead><tr><th scope="col">作品</th><th scope="col">分類</th>{cols.map((i) => <th scope="col"><span class="mx-th"><span class="gauge" aria-hidden="true">{cols.map((j) => <i class:list={{ on: j <= i }}></i>)}</span>{i + 1}段目</span></th>)}</tr></thead>
+        <tbody>
+          {rows.map(({ g, list: l, kind }, ri) => (
+            <tr data-more-item={ri >= ROWS_MAX ? 'mx' : undefined} hidden={ri >= ROWS_MAX}>
+              <th scope="row"><a class="mx-game" href={systemUrl(g.id)}>{g.name}</a></th>
+              <td><span class="tag">{subOf(l[0])}{kind && `（${kindName(fx, kind)}）`}</span></td>
+              {cols.map((i) => <td>{l[i] ? <a class="mx-cell" href={magicUrl(l[i])}><span class="min">{l[i].name}</span><small>{l[i].scope}</small></a> : <span class="mx-none">—</span>}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {rows.length > ROWS_MAX && <button class="btn btn-line btn-more" type="button" data-more="mx" data-less={`${ROWS_MAX}系統に戻す`} aria-expanded="false">残り{rows.length - ROWS_MAX}系統を表示（全{rows.length}系統）</button>}
+  </section>
+)}
+
+{E && elNames.length > 0 && (
+  <section class="sec">
+    <Chapter title={`作品の中では、${E.name}をどう呼ぶ？`} />
+    <p class="sec-intro">サイトでは共通の「{E.name}」にまとめていますが、作品の中の分類はそろっていません。作品の呼び名をそのまま載せます。</p>
+    <div class="el-names">{elNames.map(([local, games]) => <div><span class="mark" style={markStyle(E, 28)} aria-hidden="true">{E.name}</span><span class="min">{local}</span><small>{games.join('・')}</small></div>)}</div>
+  </section>
+)}
+
+<section class="sec" id="index">
+  <Chapter title={`${T}の五十音順の索引`} note={`${indexN}通り`} />
+  <p class="sec-intro">このページに出てくる名前を、シリーズのほかの作品だけにあるものも含めて並べました。思いついた名前が、もう使われていないかを確かめるのにも使えます。数字は、同じ名前を使う作品の数です（同じシリーズは1つと数えます）。</p>
+  <dl class="idx">{index.map((r) => <div><dt>{r.row}</dt><dd>{r.items.map((it) => <a href={magicUrl(it.magic)}>{it.name}{it.games > 1 && <small>{it.games}</small>}</a>)}</dd></div>)}</dl>
+</section>
+
+<p class="disclaimer">※ シリーズは代表作品1つで数えています。型の分け方と解説は、収録データをもとに生成AI（Claude）で下書きしました。魔法名の由来を公式に確かめたものではなく、言葉の意味や音の印象から読んだものです。「→」は同じ系統の段階順、「／」は強さの順を示さない並びです。データの集め方は<a href="/about">このサイトについて</a>にあります。更新日：<time datetime={updated}>{y}年{mo}月{d}日</time></p>

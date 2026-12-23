@@ -239,7 +239,7 @@ a.find-row:hover .find-sample { color: var(--acc); }
 .cmp-h1 { display: block; margin-top: 6px; font: 800 38px/1.3 var(--f-min); text-wrap: balance; }
 .cmp-head h1 + .lbl { margin-top: 6px; }
 .cmp-lead { margin-top: 8px; font-size: 16px; line-height: 1.8; color: var(--ink2); text-wrap: pretty; }
-@media (max-width: 760px) { .cmp-head { gap: 12px; } .cmp-head .mark { --s: 48px; } .cmp-h1 { font-size: 26px; } }
+@media (max-width: 760px) { .cmp-head { gap: 12px; } .cmp-head .mark { --s: 48px !important; } .cmp-h1 { font-size: 26px; } }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 20px; padding: 10px 0; border-block: 1px solid var(--line); }
 .filters > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .filters .lbl { font-size: 12px; margin-right: 4px; }
@@ -497,3 +497,118 @@ a.pat-name:hover { color: var(--acc); }
   .tabbar a { display: flex; align-items: center; justify-content: center; min-height: 58px; color: var(--mut); text-decoration: none; font-size: 13px; font-weight: 700; }
   .tabbar a[aria-current] { color: var(--acc); }
 }
+
+/* 比較ページ：作品別の一覧（辞書の行）・索引・解説 */
+.h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font: 800 20px/1.5 var(--f-min); }
+.h3 .note { font-family: var(--f-sans); font-weight: 400; }
+.h2, .h3, .notes-card h3, .cmp-h1, .p-title { word-break: auto-phrase; text-wrap: balance; }
+.sec, .sl-kind { scroll-margin-top: 72px; }
+.measure { max-width: 45em; }
+.sl { border-top: 2px solid var(--ink); }
+.sl-row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sl-row dt { grid-row: 1 / span 20; padding-top: 5px; font-size: 15px; font-weight: 700; line-height: 1.6; }
+.sl-row dt a { color: var(--ink); text-decoration: none; }
+.sl-row dt a:hover { color: var(--acc); text-decoration: underline; }
+.sl-row dt small { display: block; font-size: 13px; font-weight: 400; color: var(--mut); }
+.sl-row dd { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.sl-row dd a, .sl-var p a { display: inline-block; padding: 3px 0; color: var(--ink); font-size: 18px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.sl-row dd a:hover, .sl-var p a:hover { color: var(--acc); text-decoration: underline; }
+.sl-row dd a.sl-head { font-size: 26px; line-height: 1.3; }
+.sl-row dd > small, .sl-var small { font-size: 12px; color: var(--mut); }
+.sl-sep { color: var(--mut2); font-size: 14px; }
+.sl-lbl { font-size: 13px; font-weight: 700; color: var(--mut); }
+.sl-var summary { display: inline-block; padding: 4px 0; font-size: 14px; color: var(--acc); cursor: pointer; }
+.sl-var summary::before { content: '+ '; }
+.sl-var[open] summary::before { content: '− '; }
+.sl-var p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.sl-more { margin-top: 12px; }
+.sl-more > summary { list-style: none; }
+.sl-more > summary::-webkit-details-marker { display: none; }
+.sl-more[open] > summary { margin-bottom: 12px; }
+.sl-more .is-open, .sl-more[open] .is-closed { display: none; }
+.sl-more[open] .is-open { display: inline; }
+.sl-toc { margin: 0 0 8px; }
+.filters + .toc { margin-top: 0; border-top: 0; }
+.sl-kind { margin-top: 32px; }
+.sl-kind .h3 { margin-bottom: 8px; }
+.sl-kind .sec-intro { margin: 0 0 12px; }
+.sl-shared dt a { font-size: 20px; }
+.sl-shared dd { padding-top: 6px; font-size: 15px; line-height: 1.7; color: var(--ink2); }
+.pat-name { margin: 0; font-size: 16px; }
+.pat-ex { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.pat-ex a { padding: 2px 0; font-size: 19px; color: var(--ink); text-decoration: none; }
+.pat-ex a:hover { color: var(--acc); text-decoration: underline; }
+.pat-body > p:not(.pat-ex) { font-size: 16px; line-height: 1.85; max-width: 45em; }
+.sp-link { font-weight: 700; }
+.reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.reads .notes-card { margin: 0; }
+.reads .prose-sans { margin-top: 8px; }
+.sec-intro { max-width: 50em; }
+.idx { border-top: 2px solid var(--ink); }
+.idx > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.idx dt { padding-top: 4px; font-size: 14px; font-weight: 700; }
+.idx dd { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.idx a { padding: 3px 0; font-size: 16px; line-height: 1.5; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.idx a:hover { color: var(--acc); text-decoration: underline; }
+.idx small { margin-left: 3px; font-size: 12px; color: var(--mut); }
+@media (max-width: 760px) {
+  .sl-row { grid-template-columns: minmax(0, 1fr); }
+  .sl-row dt { grid-row: auto; padding-top: 0; font-size: 14px; }
+  .sl-row dt small { display: inline; margin-left: 8px; }
+  .sl-row dd { grid-column: 1; }
+  .reads, .idx > div { grid-template-columns: minmax(0, 1fr); }
+  .sec, .sl-kind { scroll-margin-top: 124px; }
+  /* 属性・用途の切り替えは、スマホでは横に流して1行ずつにする */
+  .filters { gap: 6px; }
+  .filters > div { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-block: 3px; scrollbar-width: none; }
+  .filters .chip, .filters .lbl { flex: none; }
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 読みもの：割合の棒（表の中の横棒。点線は全体の平均）・対応表・同じ名前 */
+.meter-card { padding: 12px 20px 16px; }
+.meter { width: 100%; border-collapse: collapse; }
+.meter caption { padding: 4px 0 8px; text-align: left; }
+.meter th, .meter td { padding: 7px 0; font-size: 15px; font-weight: 400; text-align: left; }
+.meter thead th { font-size: 13px; font-weight: 700; color: var(--mut); }
+.meter tbody th { width: 210px; padding-right: 12px; font-weight: 700; }
+.meter tbody th a { color: var(--ink); text-decoration: none; }
+.meter tbody tr:hover { background: var(--hover); }
+.meter tbody th a:hover { color: var(--acc); text-decoration: underline; }
+.meter td:nth-child(2) { display: flex; align-items: center; gap: 12px; }
+.meter-bar { position: relative; flex: 1; height: 14px; border-radius: 0 4px 4px 0; background: #e3e6f3; }
+.meter-bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--acc); }
+.meter-bar::after { content: ''; position: absolute; inset: -9px auto -9px calc(var(--avg) * 100%); border-left: 1.5px dashed var(--ink2); }
+.meter-v { flex: none; width: 3em; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.meter .meter-n, .meter thead th:last-child { width: 88px; color: var(--mut); text-align: right; font-variant-numeric: tabular-nums; }
+.eqt { min-width: 1060px; }
+.eqt th:first-child { position: sticky; left: 0; z-index: 1; min-width: 116px; background: var(--card); font-weight: 700; }
+.eqt thead th:first-child { background: var(--head); }
+.eqt thead th { font-size: 14px; color: var(--ink); }
+.eqt th a { color: inherit; }
+.eqt td { font-size: 17px; line-height: 1.6; }
+.eqt td a { display: inline-block; color: var(--ink); text-decoration: none; }
+.eqt td a:hover { color: var(--acc); text-decoration: underline; }
+.eqt .sl-sep, .sl-tw .sl-sep { margin: 0 .3em; }
+.eqt td small { display: block; font-size: 12px; color: var(--mut); }
+.tw-name { font-size: 20px; }
+.sl-row dd a.tw-game { font-size: 16px; text-decoration: underline; text-decoration-color: var(--off); }
+.sl-tw dd { display: grid; grid-template-columns: 9em 1fr; align-items: baseline; }
+.sl-tw .tw-game { display: inline-block; }
+@media (max-width: 760px) {
+  .meter-card { padding: 10px 14px; }
+  .meter tbody th { width: 118px; font-size: 14px; }
+  .meter .meter-n, .meter thead th:last-child { display: none; }
+  .meter td:nth-child(2) { gap: 6px; }
+  .eqt { min-width: 900px; }
+  .eqt th:first-child { min-width: 112px; padding-left: 12px; padding-right: 8px; font-size: 14px; }
+  .eqt-g td { min-width: 150px; }
+}
+
+/* 魔法の索引（/magic）：数千行あるので、画面外の行は描画を後回しにする（未対応のブラウザではそのまま描く） */
+.mi-list { columns: 3; column-gap: 28px; padding: 0; margin: 0; list-style: none; }
+.mi-list li { padding: 5px 0; break-inside: avoid; border-bottom: 1px solid var(--line); line-height: 1.6; }
+.mi-list small { font-size: 13px; color: var(--mut); }
+.mi-sec { content-visibility: auto; contain-intrinsic-size: auto 4000px; }
+.eqt-g { min-width: 860px; }
+@media (max-width: 760px) { .mi-list { columns: 1; } .mi-list li { padding: 8px 0; } .eqt-g { min-width: 760px; } }

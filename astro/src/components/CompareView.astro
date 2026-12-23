@@ -2,8 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Chapter from './Chapter.astro';
 import FilterBar from './FilterBar.astro';
+import CompareBody from './CompareBody.astro';
 import { EL, FX, SYSTEMS, elById, fxById, compareRows, firstNames, rowsTotal, strongOf, markStyle, searchTitleOf } from '../lib/dict';
 import { L, type Lang } from '../lib/i18n';
+import { listOf, listMagics } from '../lib/names';
+import { noteOf, NOTES_UPDATED } from '../lib/notes';
 interface Props { el: string | null; fx: string; lang?: Lang }
 const { el, fx, lang = 'ja' } = Astro.props;
 const t = L(lang), en = t.en;
@@ -13,6 +16,24 @@ const rows = compareRows(el, fx);
 const total = rowsTotal(rows);
 const nGames = new Set(rows.map((r) => r.g.id)).size;
 const names = firstNames(rows);
+// 日本語版：作品別の一覧と解説（CompareBody）。タイトルの「〇通り」は全体版・上位の段階も含めた名前の数
+const list = en ? [] : listOf(el, fx), nNames = new Set(listMagics(list).map((m) => m.name)).size;
+const note = en ? undefined : noteOf(el, fx);
+/** 冒頭で答える、よく知られた作品での呼び名（細分類のあるページは、いちばん多い細分類で） */
+const FAMOUS: Record<string, string> = {
+  dq: 'ドラゴンクエスト', ff: 'FINAL FANTASY', smt: '真・女神転生', persona: 'ペルソナ', mother: 'MOTHER2', pokemon: 'ポケットモンスター', chrono: 'クロノ・トリガー', kh: 'KINGDOM HEARTS',
+  rsaga: 'ロマンシング サ・ガ', seiken2: '聖剣伝説2', wiz: 'Wizardry', tales: 'テイルズ オブ ファンタジア', momo: '新桃太郎伝説', bof: 'ブレス オブ ファイア',
+};
+const answer = (() => {
+  if (en) return null;
+  const kinded = rows.filter((r) => r.kind).length > rows.length / 2, kind = kinded ? rows[0]?.kind ?? null : undefined;
+  const used = new Set<string>(), out: { game: string; name: string }[] = [];
+  Object.entries(FAMOUS).forEach(([id, game]) => {
+    const f = rows.find((r) => r.g.id === id && (kind === undefined ? !r.kind || !kinded : r.kind === kind))?.list[0].name;
+    if (f && !used.has(f) && out.length < 4) { used.add(f); out.push({ game, name: f }); }
+  });
+  return { subject: kind ? `${t.kind(fx, kind)}魔法` : `${searchTitleOf(el, fx)}の名前`, out };
+})();
 const top3 = names.slice(0, 3).map((n) => t.name(n.magic));
 
 // 作品ごとのカード：系統の最初の名前を大きく。長い名前は文字を小さくする（英語版はローマ字の長さで）
@@ -50,14 +71,14 @@ const what = en
   : E ? `${E.id === 'none' ? '無属性' : E.name}の${F.name}魔法` : `${F.name}魔法`;
 const pageTitle = en
   ? `${title} in ${nGames} RPGs: ${names.length} different names compared | RPG Spell Name Thesaurus`
-  : `${searchTitleOf(el, fx)}の名前一覧｜RPG${nGames}作品・${names.length}通りを比較｜RPG魔法辞典`;
+  : `${searchTitleOf(el, fx)}の名前一覧｜RPG${nGames}作品・${nNames}通りを比較｜RPG魔法辞典`;
 const desc = en
   ? (rows.length ? `What are ${title.toLowerCase()} called in each RPG? ${names.slice(0, 3).map((x) => `${t.name(x.magic)} (${t.game(x.games[0]).short})`).join(', ')} and more: ${names.length} names across ${nGames} games, with how each game tiers them.` : `${title} compared across games.`)
-  : (rows.length ? `${title}の名前を${nGames}作品で比較。${names.slice(0, 3).map((x) => `${x.name}（${x.games[0].short}）`).join('、')}など${names.length}通りの呼び名と、作品ごとの段階（系統）の違いが分かります。` : `${title}を作品ごとに比較します。`);
+  : (rows.length ? `${title}の名前を${nGames}作品で比較。${answer ? answer.out.slice(0, 3).map((x) => `${x.game}の「${x.name}」`).join('、') : names.slice(0, 3).map((x) => `${x.name}（${x.games[0].short}）`).join('、')}など${nNames}通りの呼び名を、作品別と五十音順で一覧に。名付け方の型と、オリジナルの魔法を名付けるヒントも載せています。` : `${title}を作品ごとに比較します。`);
 const findLabel = en ? 'Browse by element & effect' : '属性・用途で探す';
 const tier = (i: number) => (en ? `Tier ${i}` : `${i}段目`);
 ---
-<Base title={pageTitle} description={desc} active="compare" path={t.compare(el, fx)} lang={lang}
+<Base title={pageTitle} description={desc} active="compare" path={t.compare(el, fx)} lang={lang} updated={note && NOTES_UPDATED}
   crumbs={[{ name: en ? 'Home' : 'トップ', path: t.url('/') }, { name: findLabel, path: t.url('/element') }, { name: title, path: t.compare(el, fx) }]}>
   <main class="wrap page">
     <nav class="crumbs" aria-label={en ? 'Breadcrumb' : 'パンくず'}><a href={t.url('/')}>{en ? 'Home' : 'トップ'}</a><span>›</span><a href={t.url('/element')}>{findLabel}</a><span>›</span><span aria-current="page">{title}</span></nav>
@@ -69,10 +90,10 @@ const tier = (i: number) => (en ? `Tier ${i}` : `${i}段目`);
           <span class="lbl cmp-kicker">{en ? `${title} compared across games` : `${searchTitleOf(el, fx)}の名前一覧`}</span>
           <span class="cmp-h1">{en ? <>{what}:<br />every RPG calls them something else.</> : <>{what}、<br />ゲームによってこんなに違う。</>}</span>
         </h1>
-        <p class="lbl">{en ? `${nGames} games, ${total} spells` : `${nGames}作品、${total}種の魔法`}</p>
-        {rows.length > 0 && <p class="cmp-lead">{en
-          ? `${top3.join(', ')}... ${title} in ${nGames} games go by ${names.length} different names. Each card shows the first spell of a line in one game. Names are the original Japanese ones, romanized; the English-release name is shown where we could confirm it.`
-          : `${top3.join('、')}。${nGames}作品の${title}を、${names.length}通りの呼び名で読み比べ。カードは各作品の系統の最初の名前です。`}</p>}
+        <p class="lbl">{en ? `${nGames} games, ${total} spells` : `${nGames}作品、${nNames}通りの名前`}</p>
+        {rows.length > 0 && (en
+          ? <p class="cmp-lead">{`${top3.join(', ')}... ${title} in ${nGames} games go by ${names.length} different names. Each card shows the first spell of a line in one game. Names are the original Japanese ones, romanized; the English-release name is shown where we could confirm it.`}</p>
+          : answer && <p class="cmp-lead">{answer.subject}は、{answer.out.map((x) => `${x.game}では「${x.name}」`).join('、')}です。{nGames}作品から{nNames}通りの名前を集め、作品別と五十音順に並べました。</p>)}
       </div>
     </header>
 
@@ -80,6 +101,8 @@ const tier = (i: number) => (en ? `Tier ${i}` : `${i}段目`);
 
     {rows.length === 0 ? (
       <div class="empty"><strong>{en ? 'No spells of this kind yet' : 'この組み合わせの魔法はまだ収録されていません'}</strong><p>{en ? 'Try another element or effect.' : '別の属性・用途を選んでください。'}</p></div>
+) : note ? (
+      <CompareBody el={el} fx={fx} list={list} note={note} updated={NOTES_UPDATED} />
     ) : (
       <>
         <section class="cards" aria-label={en ? 'Names by game' : '作品ごとの呼び名'}>

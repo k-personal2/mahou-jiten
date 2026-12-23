@@ -1,0 +1,51 @@
+---
+/** 読みもの：作品をまたいで同じ名前の魔法。ランキングと、役割が違うもの */
+import Article from '../../components/Article.astro';
+import Chapter from '../../components/Chapter.astro';
+import Rich from '../../components/Rich.astro';
+import { REP_GAMES, gameById, magicUrl } from '../../lib/dict';
+import { SHARED, TWISTED, roleName } from '../../lib/names';
+import { NOTES_UPDATED } from '../../lib/notes';
+const TOP = SHARED.filter((s) => s.games.length >= 4), first = SHARED[0];
+const picks: [string, string][] = [
+  ['攻撃か、守りか', 'FINAL FANTASY Vの{ff:エアロ}は風の攻撃です。KINGDOM HEARTSの{kh:エアロ}は、風のバリアで受けるダメージを減らします。上位の{kh:エアロラ}と{kh:エアロガ}まで、役割が逆のまま並びます。'],
+  ['黙らせるか、混乱させるか', 'テイルズ オブ ファンタジアの{tales:サイレンス}は、名前のとおり相手の術を封じます。聖剣伝説2の{seiken2:サイレンス}は、相手を混乱させる魔法です。'],
+  ['場所へ戻るか、時間を戻すか', '黄金の太陽の{goldensun:リターン}はダンジョンの入口へ、シャイニング・フォースの{shiningforce:リターン}は教会へ戻ります。FINAL FANTASY Vの{ff:リターン}は、戦闘を最初からやり直します。'],
+  ['守る結界と、閉じ込める結界', '天外魔境II 卍MARUの{tengai:結界}は味方を術から守り、グランディアの{grandia:結界}は敵を動けなくします。'],
+  ['傷つける波と、癒やす波', '新桃太郎伝説の{momo:小波}は敵を攻撃する術、ゼノギアスの{xenogears:小波}は味方を回復する技です。'],
+  ['即死か、属性の攻撃か', '真・女神転生III-NOCTURNEの{smt:ムド}は相手を一撃で倒し、Metaphor: ReFantazioの{metaphor:ムド}は闇のダメージを与えます。同じアトラスの作品でも、役割が変わっています。'],
+];
+---
+<Article id="same-name" title="同じ名前なのに違う魔法：作品をまたぐRPGの呪文名を比べる" h1="同じ名前なのに、効き目が違う魔法" crumb="同じ名前なのに違う魔法" updated={NOTES_UPDATED}
+  description={`RPG${REP_GAMES.length}作品で、2作品以上にある魔法の名前は${SHARED.length}通り。いちばん多い「${first.name}」から、エアロ・サイレンス・リターンのように作品で効き目が違う${TWISTED.length}の名前までを一覧にしました。`}
+  lead={`2作品以上で使われている魔法の名前は、${SHARED.length}通りありました。そのうち${TWISTED.length}通りは、作品によって属性や働きが違います。`}
+  toc={[['picks', '読みどころ'], ['twisted', '効き目が違う名前の一覧'], ['ranking', '多くの作品にある名前'], ['use', '名付けに使うなら']]}>
+  <section class="sec" id="picks">
+    <Chapter title="名前は同じ、役割は別" />
+    <div class="reads">{picks.map(([t, b]) => <article class="card notes-card"><h3>{t}</h3><p class="prose-sans"><Rich text={b} /></p></article>)}</div>
+  </section>
+  <section class="sec" id="twisted">
+    <Chapter title="作品によって効き目が違う名前" note={`${TWISTED.length}通り`} />
+    <p class="sec-intro">この辞典の分類（属性と用途）が作品どうしで食い違う名前です。攻撃の属性だけが違うものも入れています。</p>
+    <dl class="sl sl-tw">{TWISTED.map((s) => (
+      <div class="sl-row">
+        <dt><span class="min tw-name">{s.name}</span></dt>
+        {s.roles.map((r) => <dd><span class="sl-lbl tw-role">{roleName(r.uses[0])}</span><span>{r.uses.map((m, i) => <>{i > 0 && <span class="sl-sep" aria-hidden="true">／</span>}<a class="tw-game" href={magicUrl(m)}>{gameById[m.game].short}</a></>)}</span></dd>)}
+      </div>
+    ))}</dl>
+  </section>
+  <section class="sec" id="ranking">
+    <Chapter title="多くの作品にある名前" note={`4作品以上にある${TOP.length}通り`} />
+    <p class="sec-intro">いちばん多いのは「{first.name}」の{first.games.length}作品です。英語をそのまま使う名前ほど、別々の作品で重なりやすくなります。</p>
+    <dl class="sl sl-shared">{TOP.map((s) => <div class="sl-row"><dt><a class="min" href={magicUrl(s.magic)}>{s.name}</a><small>{s.games.length}作品</small></dt><dd>{s.games.map((g) => g.name).join('、')}</dd></div>)}</dl>
+  </section>
+  <section class="sec" id="use">
+    <Chapter title="名付けに使うなら" />
+    <div class="card box"><ul class="rules" style="margin-top:0">
+      <li>英語1語の名前は意味が伝わりやすいかわりに、ほかの作品と重なりやすくなります。もう1語を足すと、その作品の名前になります。</li>
+      <li>有名な名前と同じ言葉を違う効き目に使うと、遊ぶ人は最初にとまどいます。意外さを狙うのでなければ、効き目もそろえるほうが親切です。</li>
+      <li>「結界」「月光」のように意味の幅が広い言葉は、守りにも攻めにも使えます。効き目が伝わる言葉を1つ添えると迷いません。</li>
+    </ul></div>
+    <p class="note" style="margin-top:12px">シリーズは代表作品1つで数えています。サガシリーズのように、作品ごとに魔法の仕組みが大きく違うものは、別々に数えました。</p>
+  </section>
+</Article>

@@ -1,0 +1,17 @@
+---
+/** 比較ページの一覧（作品ごと）。はじめの limit 作品だけ見せ、残りは details で開く（JS なしで動き、ページ内検索でも開く） */
+import SpellRow from './SpellRow.astro';
+import type { ListGame } from '../lib/names';
+interface Props { list: ListGame[]; limit?: number }
+const { list, limit = 14 } = Astro.props;
+// 残りが少なければ、隠さずに全部出す
+const cut = list.length > limit + 4 ? limit : list.length;
+const rest = list.slice(cut);
+---
+<dl class="sl">{list.slice(0, cut).map((row) => <SpellRow row={row} />)}</dl>
+{rest.length > 0 && (
+  <details class="sl-more">
+    <summary class="btn btn-line"><span class="is-closed">残り{rest.length}作品を表示</span><span class="is-open">残りの{rest.length}作品を閉じる</span></summary>
+    <dl class="sl">{rest.map((row) => <SpellRow row={row} />)}</dl>
+  </details>
+)}

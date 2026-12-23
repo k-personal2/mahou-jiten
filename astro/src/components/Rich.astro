@@ -1,0 +1,8 @@
+---
+/** 解説文（{作品id:魔法名}・[[ページ]]・%数字% 入り）を、リンク付きの文章にする。書き方は lib/names.ts の rich / fillStats */
+import { rich, fillStats, BASE_STATS, type NameStats } from '../lib/names';
+interface Props { text: string; stats?: NameStats }
+const { text, stats = BASE_STATS } = Astro.props;
+const segs = rich(fillStats(text, stats));
+---
+{segs.map((s) => (s.href ? (s.spell ? <a class="sp-link" href={s.href}>{s.text}</a> : <a href={s.href}>{s.text}</a>) : s.text))}

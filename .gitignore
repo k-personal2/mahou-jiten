@@ -1,2 +1,4 @@
 .DS_Store
 tools/research/out/
+# Search Console から書き出した CSV（手元だけに置く）
+*-Performance-on-Search-*/

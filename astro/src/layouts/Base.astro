@@ -4,6 +4,7 @@ import Search from '../components/Search.astro';
 import { statsText } from '../lib/dict';
 import { statsTextEn } from '../lib/en';
 import { enPath, jaPath } from '../lib/i18n';
+import { hiddenFromGoogle } from '../lib/indexable';
 /**
  * crumbs: 画面のパンくずと同じ並び（BreadcrumbList の構造化データに使う）/ jsonld: ページ固有の構造化データ
  * lang: 'en' は英語版（/en/ 以下）。path から日本語版と英語版の対を作り、hreflang とヘッダーの言語切替に使う
@@ -11,17 +12,21 @@ import { enPath, jaPath } from '../lib/i18n';
 interface Props {
   title: string; description?: string; active?: 'home' | 'compare' | 'games' | 'names' | 'blueprint' | 'about'; path?: string; hideSearch?: boolean;
   crumbs?: { name: string; path: string }[]; jsonld?: Record<string, unknown>[];
-  /** true：すべての検索エンジンで noindex / 'google'：Google だけ noindex（Bing などには載せる） */
-  noindex?: boolean | 'google';
-  /** false：相手の言語のページが noindex なので hreflang を出さない（言語切替のリンクは出す） */
-  hreflang?: boolean;
+  /** true：すべての検索エンジンで noindex（404 など）。Google だけ外すページは lib/indexable.ts が path で決める */
+  noindex?: boolean;
+  /** false：英語版のないページ（言語切替と hreflang を出さない） */
+  hasEn?: boolean;
+  /** 内容を更新した日（YYYY-MM-DD）。article:modified_time とサイトマップの lastmod に使う */
+  updated?: string;
   lang?: 'ja' | 'en';
 }
-const { title, description = 'あのゲームの「あの魔法」、別のRPGでは何て呼ぶ？ 同じ役割の魔法を作品横断で比較する辞典。', active, path, hideSearch = false, crumbs, jsonld = [], noindex = false, lang = 'ja', hreflang = true } = Astro.props;
-// 日本語版と英語版の対（hreflang とヘッダーの言語切替）。すべてのページに英語版がある
-const alternates = path ? { ja: jaPath(path), en: enPath(jaPath(path)) } : undefined;
+const { title, description = 'あのゲームの「あの魔法」、別のRPGでは何て呼ぶ？ 同じ役割の魔法を作品横断で比較する辞典。', active, path, hideSearch = false, crumbs, jsonld = [], noindex = false, lang = 'ja', hasEn = true, updated } = Astro.props;
+// 日本語版と英語版の対（hreflang とヘッダーの言語切替）
+const alternates = path && hasEn ? { ja: jaPath(path), en: enPath(jaPath(path)) } : undefined;
+// Google だけ検索結果から外すページ（魔法ページ・英語版）は googlebot 宛ての noindex。Bing などには載せる
+const googleHidden = hiddenFromGoogle(path);
 // hreflang は、両方の言語のページが検索に出るときだけ（noindex のページを指さない）
-const pairIndexed = alternates && !noindex && hreflang;
+const pairIndexed = alternates && !noindex && !hiddenFromGoogle(alternates.ja) && !hiddenFromGoogle(alternates.en);
 const en = lang === 'en';
 const siteName = en ? 'RPG Spell Name Thesaurus' : 'RPG魔法辞典';
 const canonical = path && Astro.site ? new URL(path, Astro.site).href : undefined;
@@ -53,7 +58,7 @@ const nav = en ? [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name={noindex === 'google' ? 'googlebot' : 'robots'} content="noindex" />}
+    {(noindex || googleHidden) && <meta name={noindex ? 'robots' : 'googlebot'} content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -71,6 +76,7 @@ const nav = en ? [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {updated && <meta property="article:modified_time" content={updated} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -144,6 +150,9 @@ const nav = en ? [
           <a href="/about" aria-current={active === 'about' ? 'page' : undefined}>このサイトについて・データの集め方</a>
           <a href="/names">魔法の呼び方</a>
           <a href="/blueprint/tier">段階の付け方</a>
+          <a href="/blueprint/series">シリーズ別の対応表</a>
+          <a href="/blueprint/naming">名前の音と長さ</a>
+          <a href="/blueprint/same-name">同じ名前の魔法</a>
           {alternates && <a href={alternates.en} hreflang="en" lang="en">English</a>}
         </nav>
       </div>

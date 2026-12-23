@@ -1,0 +1,28 @@
+---
+/** 読みもの（日本語版だけ）の共通の枠：パンくず・見出し・目次・関連・開示。本文は slot */
+import Base from '../layouts/Base.astro';
+import Chapter from './Chapter.astro';
+import { ARTICLES } from '../lib/names';
+interface Props { id: string; title: string; h1: string; description: string; crumb: string; lead: string; toc: [string, string][]; updated: string }
+const { id, title, h1, description, crumb, lead, toc, updated } = Astro.props;
+const path = ARTICLES[id].href;
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'ja', dateModified: updated, url: new URL(path, Astro.site ?? Astro.url).href }];
+const [y, mo, d] = updated.split('-').map(Number);
+const others = Object.entries(ARTICLES).filter(([k]) => k !== id).map(([, a]) => a);
+---
+<Base title={`${title}｜RPG魔法辞典`} description={description} path={path} active="blueprint" jsonld={jsonld} hasEn={false} updated={updated}
+  crumbs={[{ name: 'トップ', path: '/' }, { name: crumb, path }]}>
+  <main class="wrap page">
+    <nav class="crumbs" aria-label="パンくず"><a href="/">トップ</a><span>›</span><span aria-current="page">{crumb}</span></nav>
+    <div class="p-meta"><span class="lbl">魔法世界の設計図</span></div>
+    <h1 class="p-title is-kicker">{h1}</h1>
+    <p class="p-lead measure">{lead}</p>
+    <nav class="toc" aria-label="このページの目次">{toc.map(([h, l]) => <a class="chip" href={`#${h}`}>{l}</a>)}</nav>
+    <slot />
+    <section class="sec">
+      <Chapter title="ほかの読みもの" />
+      <div class="chips">{others.map((a) => <a class="chip" href={a.href}>{a.title}</a>)}<a class="chip" href="/names">「魔法」を何と呼ぶ？</a><a class="chip" href="/element">属性・用途ごとの一覧</a></div>
+    </section>
+    <p class="disclaimer">※ 数字と魔法名は、すべてこの辞典の収録データから出しています。文章は、収録データをもとに生成AI（Claude）で下書きしました。データの集め方は<a href="/about">このサイトについて</a>にあります。更新日：<time datetime={updated}>{y}年{mo}月{d}日</time></p>
+  </main>
+</Base>
