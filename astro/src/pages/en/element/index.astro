@@ -1,7 +1,7 @@
 ---
 /** 英語版の「属性・用途で探す」（/en/element）。並びと件数は日本語版と同じ（src/lib/home.ts） */
 import Base from '../../../layouts/Base.astro';
-import { swatchStyle } from '../../../lib/dict';
+import { STATS, swatchStyle } from '../../../lib/dict';
 import { findElRows, findFxRows } from '../../../lib/home';
 import { L } from '../../../lib/i18n';
 const t = L('en');
@@ -45,6 +45,17 @@ const sample = (names: Parameters<typeof t.name>[0][]) => names.slice(0, 4).map(
             <span class="find-n">{nGames} games</span>
           </a>
         ))}
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="find-all">
+      <h2 class="find-h" id="find-all">Spells by name</h2>
+      <div class="find-list">
+        <a class="find-row" href="/en/magic">
+          <span class="find-name">All spells, A to Z</span>
+          <span class="find-sample">Every spell in the dictionary, with the game it comes from</span>
+          <span class="find-n">{STATS.magics.toLocaleString()} spells</span>
+        </a>
       </div>
     </section>
   </main>

@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { swatchStyle, searchTitleOf } from '../../lib/dict';
+import { STATS, swatchStyle, searchTitleOf } from '../../lib/dict';
 import { findElRows, findFxRows } from '../../lib/home';
 
 const sample = (names: { name: string }[]) => names.slice(0, 4).map((m) => m.name).join('、') + (names.length > 4 ? ' ほか' : '');
@@ -42,6 +42,17 @@ const sample = (names: { name: string }[]) => names.slice(0, 4).map((m) => m.nam
             <span class="find-n">{nGames}作品</span>
           </a>
         ))}
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="find-all">
+      <h2 class="find-h" id="find-all">名前の順で探す</h2>
+      <div class="find-list">
+        <a class="find-row" href="/magic">
+          <span class="find-name">魔法一覧（五十音順）</span>
+          <span class="find-sample">収録しているすべての魔法を、ア行からワ行まで並べた索引</span>
+          <span class="find-n">{STATS.magics.toLocaleString()}種</span>
+        </a>
       </div>
     </section>
   </main>
